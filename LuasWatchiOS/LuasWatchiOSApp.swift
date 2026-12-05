@@ -1,14 +1,13 @@
 //
-//  Created by Roland Gropmair on 23/10/2023.
-//  Copyright © 2023 mApps.ie. All rights reserved.
+//  LuasWatchiOSApp.swift
+//  LuasWatchiOS
 //
-
-import SwiftUI
-import SwiftData
-import OSLog
 
 import LuasAPI
 import LuasApp
+import OSLog
+import SwiftData
+import SwiftUI
 
 @main
 struct LuasWatchiOSApp: App {
@@ -16,53 +15,50 @@ struct LuasWatchiOSApp: App {
 
   let logger = Logger(subsystem: "LuasWatchiOS", category: "LuasWatchiOSApp")
 
-  private var sharedModelContainer: ModelContainer = {
-    let schema = Schema([
-      FavouriteStation.self,
-      StationDirection.self,
-    ])
-    let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-    do {
-      let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
-
-      // WIP create sample data
-
-      return container
-    } catch {
-      fatalError("Could not create ModelContainer: \(error)")
-    }
-  }()
+  private let sharedModelContainer: ModelContainer = CloudKitModelContainer.makeContainer()
 
   let appModel = AppModel()
   let location = Location()
+  let feedStatus = LiveFeedStatus()
+  let recentStore = RecentStationsStore()
+  let reminderManager = DepartureReminderManager()
   var mainCoordinator: Coordinator!
 
   init() {
     mainCoordinator = Coordinator(
       appModel: appModel,
-      location: location)
-
+      location: location,
+      feedStatus: feedStatus
+    )
     mainCoordinator.start()
   }
 
   var body: some Scene {
     WindowGroup {
-      LuasMainScreen()
+      LuasMainScreen(
+        feedStatus: feedStatus,
+        recentStore: recentStore,
+        reminderManager: reminderManager,
+        onRefresh: {
+          await mainCoordinator.refreshNow()
+        },
+        fetchPreview: { station in
+          try await mainCoordinator.fetchPreviewDueTimes(for: station)
+        }
+      )
     }
     .environmentObject(appModel)
     .modelContainer(sharedModelContainer)
-
-    .onChange(of: scenePhase) {
-      switch $0 {
+    .onChange(of: scenePhase) { _, newPhase in
+      switch newPhase {
       case .background, .inactive:
-          logger.info("App did enter background or because inactive -> invalidateTimer")
-          mainCoordinator.invalidateTimer()
+        logger.info("App did enter background or become inactive -> invalidateTimer")
+        mainCoordinator.invalidateTimer()
 
       case .active:
-          logger.info("App became active -> fireAndScheduleTimer")
-
-          mainCoordinator.fireAndScheduleTimer()
+        logger.info("App became active -> fireAndScheduleTimer")
+        reminderManager.pruneExpired()
+        mainCoordinator.fireAndScheduleTimer()
 
       @unknown default:
         break

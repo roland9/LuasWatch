@@ -21,14 +21,24 @@ struct LuasWatch_Watch_App: App {
       FavouriteStation.self,
       StationDirection.self,
     ])
-    let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+    let cloudConfiguration = ModelConfiguration(
+      schema: schema,
+      isStoredInMemoryOnly: false,
+      cloudKitDatabase: .private("iCloud.ie.mapps.LuasWatch")
+    )
+
+    if let container = try? ModelContainer(for: schema, configurations: [cloudConfiguration]) {
+      return container
+    }
+
+    let localConfiguration = ModelConfiguration(
+      schema: schema,
+      isStoredInMemoryOnly: false,
+      cloudKitDatabase: .none
+    )
 
     do {
-      let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
-
-      // WIP create sample data
-
-      return container
+      return try ModelContainer(for: schema, configurations: [localConfiguration])
     } catch {
       fatalError("Could not create ModelContainer: \(error)")
     }

@@ -1,6 +1,6 @@
 //
-//  Created by Roland Gropmair on 31/03/2024.
-//  Copyright © 2024 mApps.ie. All rights reserved.
+//  PreviewsSidebar.swift
+//  LuasWatchiOS
 //
 
 import LuasAPI
@@ -9,38 +9,37 @@ import SwiftUI
 
 #if DEBUG
 
-  #Preview("normal") {
-    @Previewable @State var selectedStation: TrainStation?
+  #Preview("Stations Directory") {
     let appModel = makeAppModel(
       state: AppState(.foundDueTimes(trainsOneWayStation)),
-      appMode: .favourite(stationGreen))
+      appMode: .favourite(stationGreen)
+    )
 
-    SidebarView(selectedStation: $selectedStation)
-      .environmentObject(appModel)
-      .modelContainer(Previews().container)
+    StationsDirectoryScreen(
+      recentStore: RecentStationsStore(),
+      onSelectStation: { _, _ in },
+      onSelectMode: { _ in }
+    )
+    .environmentObject(appModel)
+    .modelContainer(Previews().container)
+    .preferredColorScheme(.dark)
   }
 
-  #Preview("err far away") {
-    @Previewable @State var selectedStation: TrainStation?
+  #Preview("Network Map") {
+    @Previewable @State var focused: TrainStation? = nil
     let appModel = makeAppModel(
-      state: AppState(
-        .errorGettingStationTooFarAway(LuasStrings.tooFarAway)),
-      appMode: .closest)
+      state: AppState(.foundDueTimes(trainsGreen)),
+      appMode: .favourite(stationGreen)
+    )
 
-    SidebarView(selectedStation: $selectedStation)
-      .environmentObject(appModel)
-      .modelContainer(Previews().container)
+    StationMapScreen(
+      focusedStation: $focused,
+      fetchPreview: { _ in trainsGreen },
+      onOpenBoard: { _ in }
+    )
+    .environmentObject(appModel)
+    .modelContainer(Previews().container)
+    .preferredColorScheme(.dark)
   }
 
-  #Preview("loc denied") {
-    @Previewable @State var selectedStation: TrainStation?
-
-    let appModel = makeAppModel(
-      state: AppState(.foundDueTimes(trainsOneWayStation)),
-      appMode: .favourite(stationGreen), locationDenied: true)
-
-    SidebarView(selectedStation: $selectedStation)
-      .environmentObject(appModel)
-      .modelContainer(Previews().container)
-  }
 #endif
