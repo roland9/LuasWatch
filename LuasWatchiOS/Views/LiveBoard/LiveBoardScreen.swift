@@ -31,6 +31,7 @@ struct LiveBoardScreen: View {
   @State private var hapticCount = 0
 
   private let directory = TrainStations()
+  private static let directionTransitionAnimation: Animation = .spring(response: 0.36, dampingFraction: 0.86)
 
   private var activeStation: TrainStation? {
     switch appModel.appState {
@@ -108,6 +109,7 @@ struct LiveBoardScreen: View {
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 28)
+        .animation(Self.directionTransitionAnimation, value: direction)
       }
       .background(LEDTheme.appBackground.ignoresSafeArea())
       .refreshable {
@@ -313,7 +315,7 @@ struct LiveBoardScreen: View {
   @ViewBuilder
   private func directionControl(for station: TrainStation) -> some View {
     if station.allowsSwitchingDirection {
-      Picker("Direction", selection: $direction) {
+      Picker("Direction", selection: $direction.animation(Self.directionTransitionAnimation)) {
         Text("Both").tag(Direction.both)
         Text("Inbound").tag(Direction.inbound)
         Text("Outbound").tag(Direction.outbound)

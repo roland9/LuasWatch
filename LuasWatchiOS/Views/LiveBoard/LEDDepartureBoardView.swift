@@ -35,6 +35,7 @@ struct LEDDepartureBoardView: View {
       }
       .padding(14)
       .background(LEDMatrixBackground(cornerRadius: 12))
+      .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
     .padding(10)
     .background(
@@ -201,38 +202,37 @@ struct LEDDepartureBoardView: View {
       .ledPhosphor(color: LEDTheme.ledAmberMuted, glowRadius: 1)
 
       if station.allowsSwitchingDirection {
-        switch direction {
-        case .inbound:
-          directionSection(
-            label: nil,
-            station: station,
-            trams: Array(trains.inbound.prefix(6))
-          )
-        case .outbound:
-          directionSection(
-            label: nil,
-            station: station,
-            trams: Array(trains.outbound.prefix(6))
-          )
-        case .both:
-          VStack(alignment: .leading, spacing: 10) {
-            directionSection(
-              label: "◀ INBOUND",
-              station: station,
-              trams: Array(trains.inbound.prefix(5))
-            )
+        let showInbound = direction == .both || direction == .inbound
+        let showOutbound = direction == .both || direction == .outbound
+        let maxTrams = direction == .both ? 5 : 6
 
+        VStack(alignment: .leading, spacing: 10) {
+          if showInbound {
+            directionSection(
+              label: direction == .both ? "◀ INBOUND" : nil,
+              station: station,
+              trams: Array(trains.inbound.prefix(maxTrams))
+            )
+            .transition(.opacity.combined(with: .move(edge: .top)))
+          }
+
+          if showInbound && showOutbound {
             Rectangle()
               .fill(LEDTheme.boardDivider)
               .frame(height: 1)
+              .transition(.opacity)
+          }
 
+          if showOutbound {
             directionSection(
-              label: "OUTBOUND ▶",
+              label: direction == .both ? "OUTBOUND ▶" : nil,
               station: station,
-              trams: Array(trains.outbound.prefix(5))
+              trams: Array(trains.outbound.prefix(maxTrams))
             )
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
           }
         }
+        .clipped()
       } else {
         let singleList = !trains.inbound.isEmpty ? trains.inbound : trains.outbound
         directionSection(
@@ -262,6 +262,7 @@ struct LEDDepartureBoardView: View {
     }
     .opacity(isLoading ? 0.68 : 1.0)
     .animation(.easeInOut(duration: 0.2), value: isLoading)
+    .animation(.spring(response: 0.36, dampingFraction: 0.86), value: direction)
   }
 
   @ViewBuilder
@@ -272,6 +273,7 @@ struct LEDDepartureBoardView: View {
           .font(.system(size: 10, weight: .bold, design: .monospaced))
           .tracking(1.0)
           .ledPhosphor(color: LEDTheme.ledAmberMuted, glowRadius: 1)
+          .transition(.opacity)
       }
 
       if trams.isEmpty {
@@ -301,9 +303,11 @@ struct LEDDepartureBoardView: View {
               onTapTrain(station, train, mins)
             }
           }
+          .transition(.opacity)
         }
       }
     }
+    .fixedSize(horizontal: false, vertical: true)
   }
 
   private func statusMessageView(headline: String, detail: String, isAlert: Bool = false) -> some View {
