@@ -1,0 +1,593 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Tab-BC-001">
+    <device id="retina6_12" orientation="portrait" appearance="dark"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Tab Bar Controller-->
+        <scene sceneID="Tab-SC-001">
+            <objects>
+                <tabBarController id="Tab-BC-001" sceneMemberID="viewController">
+                    <tabBar key="tabBar" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="Tab-BR-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="49"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <color key="tintColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="selectedImageTintColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    </tabBar>
+                    <connections>
+                        <segue destination="Nav-VC-001" kind="relationship" relationship="viewControllers" id="Seg-LV-001"/>
+                        <segue destination="Map-VC-001" kind="relationship" relationship="viewControllers" id="Seg-MP-001"/>
+                        <segue destination="Stn-VC-001" kind="relationship" relationship="viewControllers" id="Seg-ST-001"/>
+                    </connections>
+                </tabBarController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Tab-FR-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-780" y="375"/>
+        </scene>
+        <!--Live-->
+        <scene sceneID="Nav-SC-001">
+            <objects>
+                <navigationController id="Nav-VC-001" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="Live" image="tram.fill" catalog="system" id="Tbi-LV-001"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="Nav-BR-001">
+                        <rect key="frame" x="0.0" y="59" width="393" height="44"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="01J-lp-oVM" kind="relationship" relationship="rootViewController" id="Seg-RT-001"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Nav-FR-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-10" y="100"/>
+        </scene>
+        <!--Live Departures-->
+        <scene sceneID="EHf-IW-A2E">
+            <objects>
+                <viewController id="01J-lp-oVM" sceneMemberID="viewController">
+                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <!-- Header Line & Mode Badge Skeletons -->
+                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Bg-001">
+                                <rect key="frame" x="16" y="111" width="96" height="22"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="96" id="Cst-W1-001"/>
+                                    <constraint firstAttribute="height" constant="22" id="Cst-H1-001"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule">
+                                    <color key="baseBackgroundColor" red="0.11764705882352941" green="0.13725490196078433" blue="0.16862745098039217" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Bg-002">
+                                <rect key="frame" x="120" y="111" width="66" height="22"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="66" id="Cst-W1-002"/>
+                                    <constraint firstAttribute="height" constant="22" id="Cst-H1-002"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule">
+                                    <color key="baseBackgroundColor" red="0.11764705882352941" green="0.13725490196078433" blue="0.16862745098039217" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+
+                            <!-- Favourite Circle Button Skeleton -->
+                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Fv-001">
+                                <rect key="frame" x="335" y="111" width="42" height="42"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="42" id="Cst-WF-001"/>
+                                    <constraint firstAttribute="height" constant="42" id="Cst-HF-001"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule">
+                                    <color key="baseBackgroundColor" red="0.11764705882352941" green="0.13725490196078433" blue="0.16862745098039217" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+
+                            <!-- Station Title Skeleton -->
+                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Tt-001">
+                                <rect key="frame" x="16" y="141" width="224" height="28"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="224" id="Cst-WT-001"/>
+                                    <constraint firstAttribute="height" constant="28" id="Cst-HT-001"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" cornerStyle="medium">
+                                    <color key="baseBackgroundColor" red="0.15686274509803921" green="0.1803921568627451" blue="0.2196078431372549" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+
+                            <!-- Walking Distance Subtitle Skeleton -->
+                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Sb-001">
+                                <rect key="frame" x="16" y="177" width="116" height="14"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="116" id="Cst-WS-001"/>
+                                    <constraint firstAttribute="height" constant="14" id="Cst-HS-001"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                    <color key="baseBackgroundColor" red="0.10980392156862745" green="0.12941176470588237" blue="0.16078431372549021" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+
+                            <!-- Action Chips Skeleton Row -->
+                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Ch-001">
+                                <rect key="frame" x="16" y="201" width="88" height="30"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="88" id="Cst-WC-001"/>
+                                    <constraint firstAttribute="height" constant="30" id="Cst-HC-001"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule">
+                                    <color key="baseBackgroundColor" red="0.10980392156862745" green="0.12941176470588237" blue="0.16078431372549021" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Ch-002">
+                                <rect key="frame" x="112" y="201" width="76" height="30"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="76" id="Cst-WC-002"/>
+                                    <constraint firstAttribute="height" constant="30" id="Cst-HC-002"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule">
+                                    <color key="baseBackgroundColor" red="0.10980392156862745" green="0.12941176470588237" blue="0.16078431372549021" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+
+                            <!-- Hero Recessed LED Departure Board Skeleton -->
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Hs-001">
+                                <rect key="frame" x="16" y="249" width="361" height="350"/>
+                                <subviews>
+                                    <!-- Outer Housing Surface -->
+                                    <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Hb-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="361" height="350"/>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="fixed">
+                                            <backgroundConfiguration key="background" cornerRadius="18" strokeWidth="1">
+                                                <color key="backgroundColor" red="0.10196078431372549" green="0.11372549019607843" blue="0.13725490196078433" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="strokeColor" white="1" alpha="0.10" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                            </backgroundConfiguration>
+                                        </buttonConfiguration>
+                                    </button>
+                                    <!-- Inner Recessed Screen -->
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Sc-001">
+                                        <rect key="frame" x="10" y="10" width="341" height="330"/>
+                                        <subviews>
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Rb-001">
+                                                <rect key="frame" x="0.0" y="0.0" width="341" height="330"/>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="fixed">
+                                                    <backgroundConfiguration key="background" cornerRadius="12" strokeWidth="1">
+                                                        <color key="backgroundColor" red="0.027450980392156862" green="0.031372549019607843" blue="0.039215686274509803" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                        <color key="strokeColor" white="1" alpha="0.07" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                    </backgroundConfiguration>
+                                                </buttonConfiguration>
+                                            </button>
+
+                                            <!-- Top Clock & Status Placeholders -->
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Ck-001">
+                                                <rect key="frame" x="14" y="14" width="48" height="12"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="48" id="Cst-LK-001"/>
+                                                    <constraint firstAttribute="height" constant="12" id="Cst-HK-001"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.22" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-St-001">
+                                                <rect key="frame" x="255" y="15" width="72" height="10"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="72" id="Cst-LS-001"/>
+                                                    <constraint firstAttribute="height" constant="10" id="Cst-HS-002"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.16" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+
+                                            <!-- Top Divider -->
+                                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Dv-001">
+                                                <rect key="frame" x="14" y="36" width="313" height="1"/>
+                                                <color key="backgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.24" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="1" id="Cst-HD-001"/>
+                                                </constraints>
+                                            </view>
+
+                                            <!-- Column Header Skeleton -->
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Hd-001">
+                                                <rect key="frame" x="14" y="47" width="84" height="9"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="84" id="Cst-LH-001"/>
+                                                    <constraint firstAttribute="height" constant="9" id="Cst-HH-001"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.16" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Hd-002">
+                                                <rect key="frame" x="291" y="47" width="36" height="9"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="36" id="Cst-LH-002"/>
+                                                    <constraint firstAttribute="height" constant="9" id="Cst-HH-002"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.16" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+
+                                            <!-- Inbound Departure Skeleton Rows -->
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R1-L01">
+                                                <rect key="frame" x="14" y="72" width="164" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="164" id="Cst-R1-WL1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R1-HL1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.18" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R1-R01">
+                                                <rect key="frame" x="281" y="72" width="46" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="46" id="Cst-R1-WR1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R1-HR1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.22" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R2-L01">
+                                                <rect key="frame" x="14" y="106" width="136" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="136" id="Cst-R2-WL1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R2-HL1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.14" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R2-R01">
+                                                <rect key="frame" x="281" y="106" width="46" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="46" id="Cst-R2-WR1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R2-HR1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.18" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R3-L01">
+                                                <rect key="frame" x="14" y="140" width="152" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="152" id="Cst-R3-WL1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R3-HL1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.11" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R3-R01">
+                                                <rect key="frame" x="281" y="140" width="46" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="46" id="Cst-R3-WR1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R3-HR1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.14" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+
+                                            <!-- Mid Direction Divider -->
+                                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Dv-002">
+                                                <rect key="frame" x="14" y="176" width="313" height="1"/>
+                                                <color key="backgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.20" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="1" id="Cst-HD-002"/>
+                                                </constraints>
+                                            </view>
+
+                                            <!-- Outbound Departure Skeleton Rows -->
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R4-L01">
+                                                <rect key="frame" x="14" y="195" width="144" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="144" id="Cst-R4-WL1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R4-HL1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.18" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R4-R01">
+                                                <rect key="frame" x="281" y="195" width="46" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="46" id="Cst-R4-WR1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R4-HR1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.22" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R5-L01">
+                                                <rect key="frame" x="14" y="229" width="128" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="128" id="Cst-R5-WL1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R5-HL1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.14" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-R5-R01">
+                                                <rect key="frame" x="281" y="229" width="46" height="18"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="46" id="Cst-R5-WR1"/>
+                                                    <constraint firstAttribute="height" constant="18" id="Cst-R5-HR1"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                                    <color key="baseBackgroundColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.18" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </buttonConfiguration>
+                                            </button>
+
+                                            <!-- Bottom Service Ticker Slot Skeleton -->
+                                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Led-Tk-001">
+                                                <rect key="frame" x="14" y="274" width="313" height="34"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="34" id="Cst-HT-002"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" cornerStyle="fixed">
+                                                    <backgroundConfiguration key="background" cornerRadius="8" strokeWidth="1">
+                                                        <color key="backgroundColor" white="0.0" alpha="0.55" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <color key="strokeColor" red="1" green="0.76078431372549016" blue="0.039215686274509803" alpha="0.22" colorSpace="custom" customColorSpace="sRGB"/>
+                                                    </backgroundConfiguration>
+                                                </buttonConfiguration>
+                                            </button>
+                                        </subviews>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstItem="Led-Rb-001" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" id="Cst-RB-001"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-Rb-001" secondAttribute="trailing" id="Cst-RB-002"/>
+                                            <constraint firstItem="Led-Rb-001" firstAttribute="top" secondItem="Led-Sc-001" secondAttribute="top" id="Cst-RB-003"/>
+                                            <constraint firstAttribute="bottom" secondItem="Led-Rb-001" secondAttribute="bottom" id="Cst-RB-004"/>
+                                            <constraint firstItem="Led-Ck-001" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-001"/>
+                                            <constraint firstItem="Led-Ck-001" firstAttribute="top" secondItem="Led-Sc-001" secondAttribute="top" constant="14" id="Cst-01-002"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-St-001" secondAttribute="trailing" constant="14" id="Cst-01-003"/>
+                                            <constraint firstItem="Led-St-001" firstAttribute="centerY" secondItem="Led-Ck-001" secondAttribute="centerY" id="Cst-01-004"/>
+                                            <constraint firstItem="Led-Dv-001" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-005"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-Dv-001" secondAttribute="trailing" constant="14" id="Cst-01-006"/>
+                                            <constraint firstItem="Led-Dv-001" firstAttribute="top" secondItem="Led-Ck-001" secondAttribute="bottom" constant="10" id="Cst-01-007"/>
+                                            <constraint firstItem="Led-Hd-001" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-008"/>
+                                            <constraint firstItem="Led-Hd-001" firstAttribute="top" secondItem="Led-Dv-001" secondAttribute="bottom" constant="10" id="Cst-01-009"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-Hd-002" secondAttribute="trailing" constant="14" id="Cst-01-010"/>
+                                            <constraint firstItem="Led-Hd-002" firstAttribute="centerY" secondItem="Led-Hd-001" secondAttribute="centerY" id="Cst-01-011"/>
+                                            <constraint firstItem="Led-R1-L01" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-012"/>
+                                            <constraint firstItem="Led-R1-L01" firstAttribute="top" secondItem="Led-Hd-001" secondAttribute="bottom" constant="16" id="Cst-01-013"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-R1-R01" secondAttribute="trailing" constant="14" id="Cst-01-014"/>
+                                            <constraint firstItem="Led-R1-R01" firstAttribute="centerY" secondItem="Led-R1-L01" secondAttribute="centerY" id="Cst-01-015"/>
+                                            <constraint firstItem="Led-R2-L01" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-016"/>
+                                            <constraint firstItem="Led-R2-L01" firstAttribute="top" secondItem="Led-R1-L01" secondAttribute="bottom" constant="16" id="Cst-01-017"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-R2-R01" secondAttribute="trailing" constant="14" id="Cst-01-018"/>
+                                            <constraint firstItem="Led-R2-R01" firstAttribute="centerY" secondItem="Led-R2-L01" secondAttribute="centerY" id="Cst-01-019"/>
+                                            <constraint firstItem="Led-R3-L01" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-020"/>
+                                            <constraint firstItem="Led-R3-L01" firstAttribute="top" secondItem="Led-R2-L01" secondAttribute="bottom" constant="16" id="Cst-01-021"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-R3-R01" secondAttribute="trailing" constant="14" id="Cst-01-022"/>
+                                            <constraint firstItem="Led-R3-R01" firstAttribute="centerY" secondItem="Led-R3-L01" secondAttribute="centerY" id="Cst-01-023"/>
+                                            <constraint firstItem="Led-Dv-002" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-024"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-Dv-002" secondAttribute="trailing" constant="14" id="Cst-01-025"/>
+                                            <constraint firstItem="Led-Dv-002" firstAttribute="top" secondItem="Led-R3-L01" secondAttribute="bottom" constant="18" id="Cst-01-026"/>
+                                            <constraint firstItem="Led-R4-L01" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-027"/>
+                                            <constraint firstItem="Led-R4-L01" firstAttribute="top" secondItem="Led-Dv-002" secondAttribute="bottom" constant="18" id="Cst-01-028"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-R4-R01" secondAttribute="trailing" constant="14" id="Cst-01-029"/>
+                                            <constraint firstItem="Led-R4-R01" firstAttribute="centerY" secondItem="Led-R4-L01" secondAttribute="centerY" id="Cst-01-030"/>
+                                            <constraint firstItem="Led-R5-L01" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-031"/>
+                                            <constraint firstItem="Led-R5-L01" firstAttribute="top" secondItem="Led-R4-L01" secondAttribute="bottom" constant="16" id="Cst-01-032"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-R5-R01" secondAttribute="trailing" constant="14" id="Cst-01-033"/>
+                                            <constraint firstItem="Led-R5-R01" firstAttribute="centerY" secondItem="Led-R5-L01" secondAttribute="centerY" id="Cst-01-034"/>
+                                            <constraint firstItem="Led-Tk-001" firstAttribute="leading" secondItem="Led-Sc-001" secondAttribute="leading" constant="14" id="Cst-01-035"/>
+                                            <constraint firstAttribute="trailing" secondItem="Led-Tk-001" secondAttribute="trailing" constant="14" id="Cst-01-036"/>
+                                            <constraint firstItem="Led-Tk-001" firstAttribute="top" secondItem="Led-R5-L01" secondAttribute="bottom" constant="25" id="Cst-01-037"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="350" id="Cst-LH-000"/>
+                                    <constraint firstItem="Led-Hb-001" firstAttribute="leading" secondItem="Led-Hs-001" secondAttribute="leading" id="Cst-HB-001"/>
+                                    <constraint firstAttribute="trailing" secondItem="Led-Hb-001" secondAttribute="trailing" id="Cst-HB-002"/>
+                                    <constraint firstItem="Led-Hb-001" firstAttribute="top" secondItem="Led-Hs-001" secondAttribute="top" id="Cst-HB-003"/>
+                                    <constraint firstAttribute="bottom" secondItem="Led-Hb-001" secondAttribute="bottom" id="Cst-HB-004"/>
+                                    <constraint firstItem="Led-Sc-001" firstAttribute="leading" secondItem="Led-Hs-001" secondAttribute="leading" constant="10" id="Cst-LS-002"/>
+                                    <constraint firstAttribute="trailing" secondItem="Led-Sc-001" secondAttribute="trailing" constant="10" id="Cst-LS-003"/>
+                                    <constraint firstItem="Led-Sc-001" firstAttribute="top" secondItem="Led-Hs-001" secondAttribute="top" constant="10" id="Cst-LS-004"/>
+                                    <constraint firstAttribute="bottom" secondItem="Led-Sc-001" secondAttribute="bottom" constant="10" id="Cst-LS-005"/>
+                                </constraints>
+                            </view>
+
+                            <!-- Direction Segmented Control Skeleton -->
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Sg-001">
+                                <rect key="frame" x="16" y="617" width="361" height="32"/>
+                                <subviews>
+                                    <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Sg-Bg1">
+                                        <rect key="frame" x="0.0" y="0.0" width="361" height="32"/>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule">
+                                            <color key="baseBackgroundColor" red="0.094117647058823528" green="0.10980392156862745" blue="0.13725490196078433" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                    </button>
+                                    <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Sg-Ac1">
+                                        <rect key="frame" x="3" y="3" width="118" height="26"/>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule">
+                                            <color key="baseBackgroundColor" red="0.16862745098039217" green="0.19215686274509805" blue="0.23529411764705882" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                    </button>
+                                </subviews>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="32" id="Cst-SG-H01"/>
+                                    <constraint firstItem="Skl-Sg-Bg1" firstAttribute="leading" secondItem="Skl-Sg-001" secondAttribute="leading" id="Cst-SG-001"/>
+                                    <constraint firstAttribute="trailing" secondItem="Skl-Sg-Bg1" secondAttribute="trailing" id="Cst-SG-002"/>
+                                    <constraint firstItem="Skl-Sg-Bg1" firstAttribute="top" secondItem="Skl-Sg-001" secondAttribute="top" id="Cst-SG-003"/>
+                                    <constraint firstAttribute="bottom" secondItem="Skl-Sg-Bg1" secondAttribute="bottom" id="Cst-SG-004"/>
+                                    <constraint firstItem="Skl-Sg-Ac1" firstAttribute="leading" secondItem="Skl-Sg-001" secondAttribute="leading" constant="3" id="Cst-SG-005"/>
+                                    <constraint firstItem="Skl-Sg-Ac1" firstAttribute="top" secondItem="Skl-Sg-001" secondAttribute="top" constant="3" id="Cst-SG-006"/>
+                                    <constraint firstAttribute="bottom" secondItem="Skl-Sg-Ac1" secondAttribute="bottom" constant="3" id="Cst-SG-007"/>
+                                    <constraint firstItem="Skl-Sg-Ac1" firstAttribute="width" secondItem="Skl-Sg-001" secondAttribute="width" multiplier="0.33" id="Cst-SG-008"/>
+                                </constraints>
+                            </view>
+
+                            <!-- Nearby Stops Section Skeleton -->
+                            <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Nh-001">
+                                <rect key="frame" x="16" y="667" width="96" height="12"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="96" id="Cst-NH-001"/>
+                                    <constraint firstAttribute="height" constant="12" id="Cst-NH-002"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                    <color key="baseBackgroundColor" red="0.11764705882352941" green="0.13725490196078433" blue="0.16862745098039217" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Nc-001">
+                                <rect key="frame" x="16" y="689" width="361" height="128"/>
+                                <subviews>
+                                    <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Nc-Bg1">
+                                        <rect key="frame" x="0.0" y="0.0" width="361" height="128"/>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="fixed">
+                                            <backgroundConfiguration key="background" cornerRadius="14" strokeWidth="1">
+                                                <color key="backgroundColor" red="0.086274509803921567" green="0.10196078431372549" blue="0.12549019607843137" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="strokeColor" red="0.16470588235294117" green="0.19215686274509805" blue="0.23529411764705882" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                            </backgroundConfiguration>
+                                        </buttonConfiguration>
+                                    </button>
+                                    <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Nr-L01">
+                                        <rect key="frame" x="24" y="18" width="150" height="16"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="150" id="Cst-NR-W01"/>
+                                            <constraint firstAttribute="height" constant="16" id="Cst-NR-H01"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                            <color key="baseBackgroundColor" red="0.14509803921568629" green="0.16862745098039217" blue="0.20784313725490197" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                    </button>
+                                    <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Nr-R01">
+                                        <rect key="frame" x="285" y="19" width="54" height="14"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="54" id="Cst-NR-W02"/>
+                                            <constraint firstAttribute="height" constant="14" id="Cst-NR-H02"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                            <color key="baseBackgroundColor" red="0.14509803921568629" green="0.16862745098039217" blue="0.20784313725490197" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                    </button>
+                                    <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Nr-L02">
+                                        <rect key="frame" x="24" y="56" width="124" height="16"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="124" id="Cst-NR-W03"/>
+                                            <constraint firstAttribute="height" constant="16" id="Cst-NR-H03"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                            <color key="baseBackgroundColor" red="0.14509803921568629" green="0.16862745098039217" blue="0.20784313725490197" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                    </button>
+                                    <button opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Skl-Nr-R02">
+                                        <rect key="frame" x="285" y="57" width="54" height="14"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="54" id="Cst-NR-W04"/>
+                                            <constraint firstAttribute="height" constant="14" id="Cst-NR-H04"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="filled" cornerStyle="small">
+                                            <color key="baseBackgroundColor" red="0.14509803921568629" green="0.16862745098039217" blue="0.20784313725490197" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                    </button>
+                                </subviews>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="128" id="Cst-NC-001"/>
+                                    <constraint firstItem="Skl-Nc-Bg1" firstAttribute="leading" secondItem="Skl-Nc-001" secondAttribute="leading" id="Cst-NC-B01"/>
+                                    <constraint firstAttribute="trailing" secondItem="Skl-Nc-Bg1" secondAttribute="trailing" id="Cst-NC-B02"/>
+                                    <constraint firstItem="Skl-Nc-Bg1" firstAttribute="top" secondItem="Skl-Nc-001" secondAttribute="top" id="Cst-NC-B03"/>
+                                    <constraint firstAttribute="bottom" secondItem="Skl-Nc-Bg1" secondAttribute="bottom" id="Cst-NC-B04"/>
+                                    <constraint firstItem="Skl-Nr-L01" firstAttribute="leading" secondItem="Skl-Nc-001" secondAttribute="leading" constant="24" id="Cst-NR-001"/>
+                                    <constraint firstItem="Skl-Nr-L01" firstAttribute="top" secondItem="Skl-Nc-001" secondAttribute="top" constant="18" id="Cst-NR-002"/>
+                                    <constraint firstAttribute="trailing" secondItem="Skl-Nr-R01" secondAttribute="trailing" constant="22" id="Cst-NR-003"/>
+                                    <constraint firstItem="Skl-Nr-R01" firstAttribute="centerY" secondItem="Skl-Nr-L01" secondAttribute="centerY" id="Cst-NR-004"/>
+                                    <constraint firstItem="Skl-Nr-L02" firstAttribute="leading" secondItem="Skl-Nc-001" secondAttribute="leading" constant="24" id="Cst-NR-005"/>
+                                    <constraint firstItem="Skl-Nr-L02" firstAttribute="top" secondItem="Skl-Nr-L01" secondAttribute="bottom" constant="22" id="Cst-NR-006"/>
+                                    <constraint firstAttribute="trailing" secondItem="Skl-Nr-R02" secondAttribute="trailing" constant="22" id="Cst-NR-007"/>
+                                    <constraint firstItem="Skl-Nr-R02" firstAttribute="centerY" secondItem="Skl-Nr-L02" secondAttribute="centerY" id="Cst-NR-008"/>
+                                </constraints>
+                            </view>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
+                        <color key="backgroundColor" red="0.047058823529411764" green="0.054901960784313725" blue="0.070588235294117647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="Skl-Bg-001" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="Cst-M0-001"/>
+                            <constraint firstItem="Skl-Bg-001" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="8" id="Cst-M0-002"/>
+                            <constraint firstItem="Skl-Bg-002" firstAttribute="leading" secondItem="Skl-Bg-001" secondAttribute="trailing" constant="8" id="Cst-M0-003"/>
+                            <constraint firstItem="Skl-Bg-002" firstAttribute="centerY" secondItem="Skl-Bg-001" secondAttribute="centerY" id="Cst-M0-004"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="Skl-Fv-001" secondAttribute="trailing" constant="16" id="Cst-M0-005"/>
+                            <constraint firstItem="Skl-Fv-001" firstAttribute="top" secondItem="Skl-Bg-001" secondAttribute="top" id="Cst-M0-006"/>
+                            <constraint firstItem="Skl-Tt-001" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="Cst-M0-007"/>
+                            <constraint firstItem="Skl-Tt-001" firstAttribute="top" secondItem="Skl-Bg-001" secondAttribute="bottom" constant="8" id="Cst-M0-008"/>
+                            <constraint firstItem="Skl-Sb-001" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="Cst-M0-009"/>
+                            <constraint firstItem="Skl-Sb-001" firstAttribute="top" secondItem="Skl-Tt-001" secondAttribute="bottom" constant="8" id="Cst-M0-010"/>
+                            <constraint firstItem="Skl-Ch-001" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="Cst-M0-011"/>
+                            <constraint firstItem="Skl-Ch-001" firstAttribute="top" secondItem="Skl-Sb-001" secondAttribute="bottom" constant="10" id="Cst-M0-012"/>
+                            <constraint firstItem="Skl-Ch-002" firstAttribute="leading" secondItem="Skl-Ch-001" secondAttribute="trailing" constant="8" id="Cst-M0-013"/>
+                            <constraint firstItem="Skl-Ch-002" firstAttribute="centerY" secondItem="Skl-Ch-001" secondAttribute="centerY" id="Cst-M0-014"/>
+                            <constraint firstItem="Led-Hs-001" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="Cst-M0-015"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="Led-Hs-001" secondAttribute="trailing" constant="16" id="Cst-M0-016"/>
+                            <constraint firstItem="Led-Hs-001" firstAttribute="top" secondItem="Skl-Ch-001" secondAttribute="bottom" constant="18" id="Cst-M0-017"/>
+                            <constraint firstItem="Skl-Sg-001" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="Cst-M0-018"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="Skl-Sg-001" secondAttribute="trailing" constant="16" id="Cst-M0-019"/>
+                            <constraint firstItem="Skl-Sg-001" firstAttribute="top" secondItem="Led-Hs-001" secondAttribute="bottom" constant="18" id="Cst-M0-020"/>
+                            <constraint firstItem="Skl-Nh-001" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="Cst-M0-021"/>
+                            <constraint firstItem="Skl-Nh-001" firstAttribute="top" secondItem="Skl-Sg-001" secondAttribute="bottom" constant="18" id="Cst-M0-022"/>
+                            <constraint firstItem="Skl-Nc-001" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="Cst-M0-023"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="Skl-Nc-001" secondAttribute="trailing" constant="16" id="Cst-M0-024"/>
+                            <constraint firstItem="Skl-Nc-001" firstAttribute="top" secondItem="Skl-Nh-001" secondAttribute="bottom" constant="10" id="Cst-M0-025"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Live Departures" id="Nav-It-001"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="780" y="100"/>
+        </scene>
+        <!--Map-->
+        <scene sceneID="Map-SC-001">
+            <objects>
+                <viewController id="Map-VC-001" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Map-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="Map-SA-001"/>
+                        <color key="backgroundColor" red="0.047058823529411764" green="0.054901960784313725" blue="0.070588235294117647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    </view>
+                    <tabBarItem key="tabBarItem" title="Map" image="map.fill" catalog="system" id="Tbi-MP-001"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Map-FR-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-10" y="760"/>
+        </scene>
+        <!--Stations-->
+        <scene sceneID="Stn-SC-001">
+            <objects>
+                <viewController id="Stn-VC-001" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Stn-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="Stn-SA-001"/>
+                        <color key="backgroundColor" red="0.047058823529411764" green="0.054901960784313725" blue="0.070588235294117647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    </view>
+                    <tabBarItem key="tabBarItem" title="Stations" image="list.bullet" catalog="system" id="Tbi-ST-001"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Stn-FR-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="780" y="760"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="list.bullet" catalog="system" width="128" height="87"/>
+        <image name="map.fill" catalog="system" width="128" height="110"/>
+        <image name="tram.fill" catalog="system" width="106" height="128"/>
+    </resources>
+</document>

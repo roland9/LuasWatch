@@ -1,6 +1,6 @@
 //
-//  Created by Roland Gropmair on 13/01/2024.
-//  Copyright © 2024 mApps.ie. All rights reserved.
+//  Coordinator+LocationDelegate.swift
+//  LuasWatchiOS
 //
 
 import CoreLocation
@@ -12,175 +12,201 @@ extension Coordinator: LocationDelegate {
   func didFail(_ delegateError: LocationDelegateError) {
     logger.error("error \(delegateError)")
 
-    appModel.latestLocation = nil
-
     switch delegateError {
-
     case .locationServicesNotEnabled:
+      appModel.latestLocation = nil
       appModel.locationDenied = true
-
-      updateWithAnimation(to: .errorGettingLocation(LuasStrings.locationServicesDisabled))
+      cancelLocationGraceTimer()
+      Task { @MainActor in
+        locationStatus.authorizationStatus = .denied
+        locationStatus.isAcquiringLocation = false
+        locationStatus.didTimeOutWaitingForLocation = false
+      }
+      if appModel.appMode.needsLocation {
+        updateWithAnimation(
+          to: .errorGettingLocation(
+            "Location Services are disabled. Enable them in Settings or choose a stop from the Map or Stations tab."
+          )
+        )
+      }
 
     case .locationAccessDenied:
+      appModel.latestLocation = nil
       appModel.locationDenied = true
-
-      // that does not show up -> do I need to set appModel.selectedStation =
-      updateWithAnimation(to: .errorGettingLocation(LuasStrings.locationAccessDenied))
+      cancelLocationGraceTimer()
+      Task { @MainActor in
+        locationStatus.authorizationStatus = .denied
+        locationStatus.isAcquiringLocation = false
+        locationStatus.didTimeOutWaitingForLocation = false
+      }
+      if appModel.appMode.needsLocation {
+        updateWithAnimation(
+          to: .errorGettingLocation(
+            "Location access is off. Allow Location in Settings for nearest stops, or pick any station from the Map or Stations tab."
+          )
+        )
+      }
 
     case .locationManagerError(let error):
-      updateWithAnimation(to: .errorGettingLocation(error.localizedDescription))
+      if LocationStatusModel.isTransientLocationUnknown(error) {
+        // Per CoreLocation docs, CLError.locationUnknown (kCLErrorDomain error 0) is transient
+        // while GPS warms up. Keep acquiring quietly within the grace window instead of flashing
+        // a raw system error.
+        logger.info("Ignoring transient CLError.locationUnknown while waiting for GPS fix")
+        Task { @MainActor in
+          if !locationStatus.didTimeOutWaitingForLocation {
+            locationStatus.isAcquiringLocation = true
+            startLocationGraceTimerIfNeeded()
+          }
+        }
+        if appModel.appMode.needsLocation && appModel.appState == .idle {
+          updateWithAnimation(to: .gettingLocation)
+        }
+        return
+      }
+
+      appModel.latestLocation = nil
+      cancelLocationGraceTimer()
+      Task { @MainActor in
+        locationStatus.isAcquiringLocation = false
+        locationStatus.didTimeOutWaitingForLocation = true
+      }
+      if appModel.appMode.needsLocation {
+        updateWithAnimation(
+          to: .errorGettingLocation(LocationStatusModel.friendlyLocationUnavailableMessage)
+        )
+      }
     }
   }
 
   func didEnableLocation() {
     appModel.locationDenied = false
-
-    #if DEBUG
-//      if isRunningUnitTests() { return }
-    #endif
-
-    if appModel.appMode.needsLocation {
-      location.start()
-    } else {
-      logger.debug("no location auth needed for the current appMode \(self.appModel.appMode)")
+    Task { @MainActor in
+      locationStatus.authorizationStatus = .authorizedWhenInUse
+      locationStatus.didTimeOutWaitingForLocation = false
+      locationStatus.isAcquiringLocation = true
+      startLocationGraceTimerIfNeeded()
     }
+    if appModel.appMode.needsLocation && appModel.appState == .idle {
+      updateWithAnimation(to: .gettingLocation)
+    }
+    location.start()
   }
 
   func didGetLocation(_ location: CLLocation) {
-
     appModel.locationDenied = false
     appModel.latestLocation = location
+    cancelLocationGraceTimer()
+    Task { @MainActor in
+      let currentAuth = CLLocationManager().authorizationStatus
+      if currentAuth != .notDetermined {
+        locationStatus.authorizationStatus = currentAuth
+      } else {
+        locationStatus.authorizationStatus = .authorizedWhenInUse
+      }
+      locationStatus.isAcquiringLocation = false
+      locationStatus.didTimeOutWaitingForLocation = false
+    }
 
-    // //////////////////////////////////////////////
-    // step 2: we have location -> now find station
     let allStations = TrainStations()
 
     if let station = appModel.appMode.specificStation {
-      logger.debug(
-        "step 2a: got location now, but user selected specific station before -> use this station now"
-      )
-      handle(station)
-
-    } else {
-      logger.debug("step 2b: got location; find closest station (no matter which line)")
-
-      if let closestStation = allStations.closestStation(from: location) {
-
-        if appModel.appMode == .closest {
-          logger.debug("found closest station <\(closestStation.name)>")
-          handle(closestStation)
-        } else if appModel.appMode == .closestOtherLine,
-          let closestOtherLine = allStations.closestStation(
-            from: location, route: closestStation.route.other)
-        {
-          logger.debug("found closest other line station <\(closestOtherLine.name)>")
-          handle(closestOtherLine)
-        } else {
-          assertionFailure("internal error")
-          // this should not happen unless we missed an appMode case;  as fallback let's use the closestStation
-          logger.debug("found closest station <\(closestStation.name)>")
-          handle(closestStation)
-        }
-
-      } else {
-        logger.debug("step 2c: no station found -> user too far away")
-
-        guard appModel.allowStationTabviewUpdates == true else {
-          logger.debug("SidebarView is up -> ignore new location so we don't interfere UI")
-          return
-        }
-
-        updateWithAnimation(to: .errorGettingStationTooFarAway(LuasStrings.tooFarAway))
+      // Only fetch if we don't already have active data for this station
+      if previouslyLoadedTrains?.for.shortCode != station.shortCode {
+        handle(station)
       }
+      return
+    }
+
+    if let closestStation = allStations.closestStation(from: location) {
+      // Check if user is reasonably close to Dublin (< 50 km)
+      if closestStation.location.distance(from: location) > StationDistanceHelper.dublinAreaRadiusMeters {
+        updateWithAnimation(to: .errorGettingStationTooFarAway(LuasStrings.tooFarAway))
+        return
+      }
+
+      if appModel.appMode == .closest {
+        handle(closestStation)
+      } else if appModel.appMode == .closestOtherLine,
+        let closestOtherLine = allStations.closestStation(
+          from: location, route: closestStation.route.other)
+      {
+        handle(closestOtherLine)
+      } else {
+        handle(closestStation)
+      }
+    } else {
+      updateWithAnimation(to: .errorGettingStationTooFarAway(LuasStrings.tooFarAway))
     }
   }
 
-  internal func handle(
-    _ closestStation: TrainStation
-  ) {
-    appModel.selectedStation = closestStation
+  internal func handle(_ station: TrainStation) {
+    Task { @MainActor in
+      await fetchDueTimes(for: station)
+    }
+  }
 
-    if appModel.allowStationTabviewUpdates {
-      if let cachedTrains = previouslyLoadedTrains,
-        cachedTrains.for.name == closestStation.name
-      {
-        /// only use the cached trains list if they actually match the station we're about to load
-        /// (otherwise the UI looks wrong, e.g. might show the incorrect line color
+  @MainActor
+  internal func fetchDueTimes(for station: TrainStation) async {
+    appModel.selectedStation = station
 
-        /// DON'T use updateWithAnimation() here, at first launch it shows empty content?!?
-        appModel.appState = .loadingDueTimes(
-          closestStation, cachedTrains: cachedTrains.trains)
-      } else {
-
-        /// DON'T use updateWithAnimation() here, at first launch it shows empty content?!?
-        appModel.appState = .loadingDueTimes(
-          closestStation, cachedTrains: nil)
-      }
+    if let cachedTrains = previouslyLoadedTrains,
+      cachedTrains.for.shortCode == station.shortCode
+    {
+      appModel.appState = .loadingDueTimes(station, cachedTrains: cachedTrains.trains)
     } else {
-      logger.debug("SidebarView is up -> ignore so we don't interfere UI")
+      appModel.appState = .loadingDueTimes(station, cachedTrains: nil)
     }
 
-    // //////////////////////////////////////////////
-    // step 3: get due times from API
-    Task {
+    do {
+      logger.debug("calling API for station \(station.name) ...")
+      let trains = try await self.api.dueTimes(for: station)
+      logger.debug("... got trains for \(station.name)")
 
-      do {
+      // Guard against stale async response if user switched stations mid-flight
+      if let activeSpecific = appModel.appMode.specificStation,
+        activeSpecific.shortCode != station.shortCode
+      {
+        return
+      }
 
-        logger.debug("calling API for station \(closestStation.name) ...")
+      previouslyLoadedTrains = (for: station, trains: trains)
+      feedStatus.lastUpdated = Date()
+      updateWithAnimation(to: .foundDueTimes(trains))
+    } catch {
+      logger.error("...caught error \(error.localizedDescription)")
 
-        let trains = try await self.api.dueTimes(for: closestStation)
+      if let activeSpecific = appModel.appMode.specificStation,
+        activeSpecific.shortCode != station.shortCode
+      {
+        return
+      }
 
-        logger.debug("... got trains \(String(describing: trains))")
+      previouslyLoadedTrains = nil
 
-        previouslyLoadedTrains = (for: closestStation, trains: trains)
-        if appModel.allowStationTabviewUpdates {
-          updateWithAnimation(to: .foundDueTimes(trains))
-        } else {
-          logger.debug("SidebarView is up -> ignore so we don't interfere UI")
+      if let apiError = error as? APIError {
+        switch apiError {
+        case .noTrainsButMessageFromAPI(let message):
+          updateWithAnimation(to: .errorGettingDueTimes(station, message))
+        case .noTrains:
+          updateWithAnimation(to: .errorGettingDueTimes(station, LuasStrings.noTrainsErrorMessage))
+        case .invalidXML:
+          updateWithAnimation(to: .errorGettingDueTimes(station, "Unable to read the live Luas feed right now."))
         }
-
-      } catch {
-
-        logger.error("...caught error \(error.localizedDescription)")
-
-        previouslyLoadedTrains = nil
-
-        guard appModel.allowStationTabviewUpdates else {
-          logger.debug("SidebarView is up -> ignore so we don't interfere UI")
-          return
-        }
-
-        if let apiError = error as? APIError {
-
-          switch apiError {
-            case .noTrainsButMessageFromAPI(let message):
-              updateWithAnimation(to:
-                  .errorGettingDueTimes(
-                    closestStation,
-                    message))
-
-            case .noTrains:
-              updateWithAnimation(to:
-                  .errorGettingDueTimes(
-                    closestStation,
-                    LuasStrings.noTrainsErrorMessage))
-
-            case .invalidXML:
-              updateWithAnimation(
-                to: .errorGettingDueTimes(closestStation, "Error reading server response"))
-          }
-
-        } else if (error as NSError).code == NSURLErrorNotConnectedToInternet {
-          updateWithAnimation(
-            to: .errorGettingDueTimes(
-              closestStation,
-              LuasStrings.errorNoInternet))
-        } else {
-          updateWithAnimation(
-            to: .errorGettingDueTimes(
-              closestStation,
-              LuasStrings.errorGettingDueTimes(station: closestStation.name)))
-        }
+      } else if (error as NSError).code == NSURLErrorNotConnectedToInternet {
+        updateWithAnimation(
+          to: .errorGettingDueTimes(
+            station,
+            "No internet connection. Check your connection and pull down to retry."
+          )
+        )
+      } else {
+        updateWithAnimation(
+          to: .errorGettingDueTimes(
+            station,
+            LuasStrings.errorGettingDueTimes(station: station.name)
+          )
+        )
       }
     }
   }

@@ -1,6 +1,6 @@
 //
-//  Created by Roland Gropmair on 24/02/2024.
-//  Copyright © 2024 mApps.ie. All rights reserved.
+//  PreviewsHelpers.swift
+//  LuasWatchiOS
 //
 
 import LuasAPI
@@ -11,20 +11,24 @@ import SwiftUI
 
   @MainActor
   func makeTabView(_ appModel: AppModel, _ route: Route) -> some View {
+    let feedStatus = LiveFeedStatus()
+    feedStatus.lastUpdated = Date()
+    let locationStatus = LocationStatusModel(initialStatus: .authorizedWhenInUse)
+    let onboardingDefaults = UserDefaults(suiteName: "PreviewOnboardingCompleted") ?? .standard
+    onboardingDefaults.set(true, forKey: OnboardingState.completedKey)
+    let onboardingState = OnboardingState(defaults: onboardingDefaults)
+    let recentStore = RecentStationsStore()
+    let reminderManager = DepartureReminderManager()
 
-    @State var selectedStation: TrainStation? = trainsGreen.station
-
-    return NavigationSplitView {
-      SidebarView(selectedStation: $selectedStation)
-    } detail: {
-      TabView(selection: $selectedStation) {
-        StationView()
-          .environmentObject(appModel)
-//          .containerBackground(
-//            route.color.gradient,
-//            for: .tabView)
-      }
-    }
+    return LuasMainScreen(
+      feedStatus: feedStatus,
+      locationStatus: locationStatus,
+      onboardingState: onboardingState,
+      recentStore: recentStore,
+      reminderManager: reminderManager,
+      onRefresh: {},
+      fetchPreview: { _ in trainsGreen }
+    )
     .environmentObject(appModel)
     .modelContainer(Previews().container)
   }
@@ -33,10 +37,7 @@ import SwiftUI
   func luasMainScreen(state: AppState) -> some View {
     let appModel = AppModel(state)
     appModel.appMode = .favourite(stationGreen)
-
-    return LuasMainScreen()
-      .environmentObject(appModel)
-      .modelContainer(Previews().container)
+    return makeTabView(appModel, .green)
   }
 
   func makeAppModel(

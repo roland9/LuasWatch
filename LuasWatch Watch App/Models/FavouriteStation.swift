@@ -11,8 +11,8 @@ typealias StationShortCode = String
 @Model
 final class FavouriteStation: CustomDebugStringConvertible {
 
-  var shortCode: StationShortCode
-  var dateAdded: Date
+  var shortCode: StationShortCode = ""
+  var dateAdded: Date = Date()
 
   public init(shortCode: StationShortCode) {
     self.shortCode = shortCode

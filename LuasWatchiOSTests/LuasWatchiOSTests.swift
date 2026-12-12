@@ -2,37 +2,260 @@
 //  LuasWatchiOSTests.swift
 //  LuasWatchiOSTests
 //
-//  Created by Roland Gropmair on 23/10/2023.
-//  Copyright © 2023 mApps.ie. All rights reserved.
-//
 
+import CoreLocation
+import LuasAPI
 import XCTest
 
 @testable import LuasWatchiOS
 
 final class LuasWatchiOSTests: XCTestCase {
 
-  override func setUpWithError() throws {
-    // Put setup code here. This method is called before the invocation of each test method in the class.
-  }
+  // MARK: - LuasRouteGeometry Tests
 
-  override func tearDownWithError() throws {
-    // Put teardown code here. This method is called after the invocation of each test method in the class.
-  }
+  func testBundledTrackShapesLoadAccurateDublinPolylines() {
+    let segments = LuasRouteGeometry.loadSegments(bundle: Bundle(for: Coordinator.self))
+    let redSegments = segments.filter { $0.route == .red }
+    let greenSegments = segments.filter { $0.route == .green }
 
-  func testExample() throws {
-    // This is an example of a functional test case.
-    // Use XCTAssert and related functions to verify your tests produce the correct results.
-    // Any test you write for XCTest can be annotated as throws and async.
-    // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-    // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with assertions afterwards.
-  }
+    XCTAssertFalse(redSegments.isEmpty, "Expected Red Line track segments")
+    XCTAssertFalse(greenSegments.isEmpty, "Expected Green Line track segments")
 
-  func testPerformanceExample() throws {
-    // This is an example of a performance test case.
-    self.measure {
-      // Put the code you want to measure the time of here.
+    // Verify all coordinates fall within Greater Dublin bounding box
+    for segment in segments {
+      XCTAssertGreaterThanOrEqual(segment.coordinates.count, 2)
+      for coord in segment.coordinates {
+        XCTAssertTrue((53.20...53.40).contains(coord.latitude), "Latitude out of Dublin bounds: \(coord.latitude)")
+        XCTAssertTrue((-6.50 ... -6.10).contains(coord.longitude), "Longitude out of Dublin bounds: \(coord.longitude)")
+      }
+    }
+
+    // Verify every single one of the 67 stations lies within 25m of a track segment
+    let allStations = TrainStations().allStations
+    XCTAssertEqual(allStations.count, 67)
+    for station in allStations {
+      let matchingSegments = segments.filter { $0.route == station.route }
+      var minDist = Double.greatestFiniteMagnitude
+      for seg in matchingSegments {
+        for i in 0 ..< (seg.coordinates.count - 1) {
+          let d = perpendicularDistanceMeters(
+            point: station.location.coordinate,
+            segmentStart: seg.coordinates[i],
+            segmentEnd: seg.coordinates[i + 1]
+          )
+          if d < minDist { minDist = d }
+        }
+      }
+      XCTAssertLessThan(minDist, 25, "Station \(station.name) should lie within 25m of its route polyline (dist=\(minDist)m)")
     }
   }
 
+  private func perpendicularDistanceMeters(
+    point p: CLLocationCoordinate2D,
+    segmentStart a: CLLocationCoordinate2D,
+    segmentEnd b: CLLocationCoordinate2D
+  ) -> Double {
+    let lat0 = (a.latitude + b.latitude) / 2.0
+    let cosLat = cos(lat0 * .pi / 180.0)
+    let ax = a.longitude * 111_320.0 * cosLat
+    let ay = a.latitude * 111_320.0
+    let bx = b.longitude * 111_320.0 * cosLat
+    let by = b.latitude * 111_320.0
+    let px = p.longitude * 111_320.0 * cosLat
+    let py = p.latitude * 111_320.0
+    let dx = bx - ax
+    let dy = by - ay
+    if dx == 0 && dy == 0 {
+      return hypot(px - ax, py - ay)
+    }
+    let t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return hypot(px - (ax + t * dx), py - (ay + t * dy))
+  }
+
+  // MARK: - StationDistanceHelper Tests
+
+  func testDistanceFormatting() {
+    XCTAssertEqual(StationDistanceHelper.formattedDistance(meters: 20), "At stop")
+    XCTAssertEqual(StationDistanceHelper.formattedDistance(meters: 243), "240 m")
+    XCTAssertEqual(StationDistanceHelper.formattedDistance(meters: 1460), "1.5 km")
+    XCTAssertEqual(StationDistanceHelper.formattedDistance(meters: 14_200), "14 km")
+  }
+
+  func testWalkingMinutesAndCatchability() {
+    XCTAssertNil(StationDistanceHelper.estimatedWalkMinutes(meters: 30))
+    XCTAssertEqual(StationDistanceHelper.estimatedWalkMinutes(meters: 320), 4)
+    XCTAssertNil(StationDistanceHelper.estimatedWalkMinutes(meters: 5_000))
+
+    XCTAssertEqual(StationDistanceHelper.parsedDueMinutes(from: "DUE"), 0)
+    XCTAssertEqual(StationDistanceHelper.parsedDueMinutes(from: "12"), 12)
+    XCTAssertNil(StationDistanceHelper.parsedDueMinutes(from: ""))
+
+    XCTAssertEqual(StationDistanceHelper.catchability(dueTime: "2", walkMinutes: 4), .unlikely)
+    XCTAssertEqual(StationDistanceHelper.catchability(dueTime: "5", walkMinutes: 4), .tight)
+    XCTAssertEqual(StationDistanceHelper.catchability(dueTime: "10", walkMinutes: 4), .comfortable)
+    XCTAssertEqual(StationDistanceHelper.catchability(dueTime: "10", walkMinutes: nil), .unknown)
+  }
+
+  // MARK: - DepartureReminderManager Lead Options Tests
+
+  @MainActor
+  func testReminderLeadOptionsWithWalkTime() {
+    let options = DepartureReminderManager.leadOptions(dueMinutes: 12, walkMinutes: 4)
+    XCTAssertFalse(options.isEmpty)
+    // First option should be walk + 2 min buffer = 6 min lead -> fire in 6 min
+    XCTAssertEqual(options.first?.leadMinutes, 6)
+    XCTAssertEqual(options.first?.fireInMinutes, 6)
+  }
+
+  @MainActor
+  func testReminderLeadOptionsTooSoonReturnsEmpty() {
+    XCTAssertTrue(DepartureReminderManager.leadOptions(dueMinutes: 1, walkMinutes: nil).isEmpty)
+    XCTAssertTrue(DepartureReminderManager.leadOptions(dueMinutes: 0, walkMinutes: 3).isEmpty)
+  }
+
+  // MARK: - Station Search & Recents Tests
+
+  @MainActor
+  func testStationSearchMatchesNameCodeAndDiacritics() {
+    let all = TrainStations().allStations
+
+    let busaras = StationsDirectoryScreen.filterStations(all, query: "Busaras")
+    XCTAssertTrue(busaras.contains(where: { $0.shortCode == "BUS" }))
+
+    let byCode = StationsDirectoryScreen.filterStations(all, query: "ran")
+    XCTAssertTrue(byCode.contains(where: { $0.shortCode == "RAN" }))
+  }
+
+  @MainActor
+  func testRecentStationsStoreCapsAndDeduplicates() {
+    let suiteName = "test.recents.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+
+    let store = RecentStationsStore(defaults: defaults, storageKey: "recents", maxCount: 3)
+    store.record(shortCode: "RAN")
+    store.record(shortCode: "STS")
+    store.record(shortCode: "HEU")
+    store.record(shortCode: "RAN") // moves to front without duplicating
+    XCTAssertEqual(store.recentShortCodes, ["RAN", "HEU", "STS"])
+
+    store.record(shortCode: "ABB") // drops oldest ("STS")
+    XCTAssertEqual(store.recentShortCodes, ["ABB", "RAN", "HEU"])
+  }
+
+  // MARK: - Onboarding & Location Status Tests
+
+  @MainActor
+  func testLocationStatusPhasesCoverAllStates() {
+    let directory = TrainStations()
+    let dublinLocation = CLLocation(latitude: 53.3391, longitude: -6.2611) // St. Stephen's Green
+    let cupertinoLocation = CLLocation(latitude: 37.3346, longitude: -122.0090)
+
+    let model = LocationStatusModel(initialStatus: .notDetermined)
+    XCTAssertEqual(model.phase(latestLocation: nil, directory: directory), .awaitingPermission)
+
+    model.authorizationStatus = .authorizedWhenInUse
+    model.isAcquiringLocation = true
+    XCTAssertEqual(model.phase(latestLocation: nil, directory: directory), .locating)
+
+    if case .foundInDublin(let station, let dist) = model.phase(latestLocation: dublinLocation, directory: directory) {
+      XCTAssertEqual(station.shortCode, "STS")
+      XCTAssertLessThan(dist, 50)
+    } else {
+      XCTFail("Expected .foundInDublin for St. Stephen's Green coordinates")
+    }
+
+    XCTAssertEqual(model.phase(latestLocation: cupertinoLocation, directory: directory), .outsideDublin)
+
+    model.didTimeOutWaitingForLocation = true
+    model.isAcquiringLocation = false
+    XCTAssertEqual(model.phase(latestLocation: nil, directory: directory), .timedOut)
+
+    model.authorizationStatus = .denied
+    XCTAssertEqual(model.phase(latestLocation: nil, directory: directory), .denied)
+  }
+
+  func testTransientCLErrorLocationUnknownDetection() {
+    let transient = NSError(domain: kCLErrorDomain, code: CLError.Code.locationUnknown.rawValue)
+    let network = NSError(domain: kCLErrorDomain, code: CLError.Code.network.rawValue)
+    let denied = NSError(domain: kCLErrorDomain, code: CLError.Code.denied.rawValue)
+
+    XCTAssertTrue(LocationStatusModel.isTransientLocationUnknown(transient))
+    XCTAssertFalse(LocationStatusModel.isTransientLocationUnknown(network))
+    XCTAssertFalse(LocationStatusModel.isTransientLocationUnknown(denied))
+    XCTAssertFalse(LocationStatusModel.friendlyLocationUnavailableMessage.contains("kCLErrorDomain"))
+  }
+
+  func testOnboardingStateFreshInstallVsUpgrader() {
+    let suiteName = "test.onboarding.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+
+    // Fresh install -> should show pre-permission screen when auth is notDetermined
+    let fresh = OnboardingState(defaults: defaults)
+    XCTAssertFalse(fresh.hasCompletedOnboarding)
+    XCTAssertTrue(fresh.shouldShowLocationPrePrompt(authorizationStatus: .notDetermined))
+    XCTAssertFalse(fresh.shouldShowLocationPrePrompt(authorizationStatus: .authorizedWhenInUse))
+
+    // AppModel writing default AppMode *after* OnboardingState init must NOT skip onboarding
+    defaults.set(Data([0x01]), forKey: OnboardingState.legacyAppModeKey)
+    XCTAssertFalse(fresh.hasCompletedOnboarding)
+
+    // Marking completed persists
+    fresh.markCompleted()
+    XCTAssertTrue(fresh.hasCompletedOnboarding)
+    XCTAssertFalse(fresh.shouldShowLocationPrePrompt(authorizationStatus: .notDetermined))
+
+    // Existing upgrader with legacy AppMode already present *before* init skips onboarding
+    defaults.removeObject(forKey: OnboardingState.completedKey)
+    let upgrader = OnboardingState(defaults: defaults)
+    XCTAssertTrue(upgrader.hasCompletedOnboarding)
+  }
+
+  func testDublinAreaProximityAndPopularStations() {
+    let directory = TrainStations()
+    let dublin = CLLocation(latitude: 53.3467, longitude: -6.2918) // Heuston
+    let cupertino = CLLocation(latitude: 37.3346, longitude: -122.0090)
+
+    XCTAssertTrue(StationDistanceHelper.isWithinDublinArea(dublin, directory: directory))
+    XCTAssertFalse(StationDistanceHelper.isWithinDublinArea(cupertino, directory: directory))
+    XCTAssertFalse(StationDistanceHelper.isWithinDublinArea(nil, directory: directory))
+
+    let popular = StationDistanceHelper.popularStations(from: directory)
+    XCTAssertEqual(popular.map(\.shortCode), ["STS", "OGP", "HEU", "CON", "ABB"])
+  }
+
+  func testLocationFreshnessForWalkingHints() {
+    let now = Date()
+    let recent = CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: 53.3391, longitude: -6.2611),
+      altitude: 0,
+      horizontalAccuracy: 10,
+      verticalAccuracy: 10,
+      timestamp: now.addingTimeInterval(-10)
+    )
+    let oneMinuteOld = CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: 53.3391, longitude: -6.2611),
+      altitude: 0,
+      horizontalAccuracy: 10,
+      verticalAccuracy: 10,
+      timestamp: now.addingTimeInterval(-60)
+    )
+    let stale = CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: 53.3391, longitude: -6.2611),
+      altitude: 0,
+      horizontalAccuracy: 10,
+      verticalAccuracy: 10,
+      timestamp: now.addingTimeInterval(-180)
+    )
+
+    XCTAssertTrue(recent.isQuiteRecent())
+    XCTAssertTrue(recent.isFreshForWalkingHints(now: now))
+
+    XCTAssertFalse(oneMinuteOld.isQuiteRecent())
+    XCTAssertTrue(oneMinuteOld.isFreshForWalkingHints(now: now))
+
+    XCTAssertFalse(stale.isQuiteRecent())
+    XCTAssertFalse(stale.isFreshForWalkingHints(now: now))
+  }
 }

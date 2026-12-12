@@ -1,24 +1,39 @@
 //
-//  Created by Roland Gropmair on 11/08/2019.
-//  Copyright © 2019 mApps.ie. All rights reserved.
+//  Coordinator.swift
+//  LuasWatchiOS
 //
 
 import Combine
+import CoreLocation
 import Foundation
+import Observation
 import OSLog
 
 import LuasAPI
 import LuasApp
+
+@MainActor
+@Observable
+final class LiveFeedStatus {
+  var lastUpdated: Date?
+  var isManuallyRefreshing: Bool = false
+}
 
 class Coordinator: NSObject {
 
   internal let appModel: AppModel
   internal var location: Location
   internal let api = LuasAPI(session: URLSession.shared)
+  let feedStatus: LiveFeedStatus
+  let locationStatus: LocationStatusModel
 
+  private var isDeferringLocationPrompt: Bool
   private var timer: Timer?
   private static let refreshInterval = 12.0
+  private static let locationGraceTimeoutSeconds: UInt64 = 8
   private var cancellable: AnyCancellable?
+  private var retriggerObserver: NSObjectProtocol?
+  internal var locationGraceTask: Task<Void, Never>?
 
   internal var previouslyLoadedTrains: (for: TrainStation, trains: TrainsByDirection)?
 
@@ -26,98 +41,135 @@ class Coordinator: NSObject {
 
   init(
     appModel: AppModel,
-    location: Location
+    location: Location,
+    feedStatus: LiveFeedStatus,
+    locationStatus: LocationStatusModel,
+    deferInitialLocationPrompt: Bool = false
   ) {
     self.appModel = appModel
     self.location = location
+    self.feedStatus = feedStatus
+    self.locationStatus = locationStatus
+    self.isDeferringLocationPrompt = deferInitialLocationPrompt
+    super.init()
+
     self.cancellable = appModel.$appState
-      .sink { newAppState in
-        if case .gettingLocation = newAppState {
-          location.promptLocationAuth()
+      .sink { [weak self] newAppState in
+        guard let self else { return }
+        if case .gettingLocation = newAppState, !self.isDeferringLocationPrompt {
+          self.location.promptLocationAuth()
         }
       }
   }
 
   deinit {
-    // WIP do we actually need to do that manually?
     cancellable?.cancel()
+    locationGraceTask?.cancel()
+    if let retriggerObserver {
+      NotificationCenter.default.removeObserver(retriggerObserver)
+    }
   }
 
   func start() {
-
     #if DEBUG
       if appModel.mockMode == true {
-        // force specific app flow for debugging and taking screenshots
-
         appModel.appState = .foundDueTimes(trainsGreen)
-
-        // testing: switch to another state with delay
-        //        appModel.appState = .gettingLocation
-        //
-        //        executeAfterDelay { [weak self] in
-        //          self?.appModel.appState = .errorGettingLocation("error getting location")
-        //
-        //          self?.executeAfterDelay {
-        //            self?.appModel.appState = .locationAuthorizationUnknown
-        //          }
-        //        }
         return
       }
     #endif
 
-    // //////////////////////////////////////////////
-    // step 1: if required, determine location
     location.delegate = self
 
-    if appModel.appMode.needsLocation {
-
-      logger.info(
-        "need location auth for current appMode \(self.appModel.appMode) -> prompt for location auth"
-      )
-      location.promptLocationAuth()
-      /// we will call location.start() once user has authorized location access
-
+    if isDeferringLocationPrompt {
+      logger.info("Deferring initial location permission prompt until pre-permission screen completes")
     } else {
-      logger.info(
-        "no location auth needed for the current appMode \(self.appModel.appMode)")
-
-      /// don't call handle here -> because  when app goes to active`fireAndScheduleTimer` will be called by changing of the scenePhase
-
-      //    guard let specificStation = appModel.appMode.specificStation else {
-      //        assertionFailure("internal error")
-      //        logger.error("🚨 internal error: expected specific station in appModel")
-      //        return
-      //    }
-      //    handle(specificStation)
+      if appModel.appMode.needsLocation {
+        logger.info(
+          "need location auth for current appMode \(self.appModel.appMode) -> prompt for location auth"
+        )
+        location.promptLocationAuth()
+      } else {
+        logger.info(
+          "no location auth needed for the current appMode \(self.appModel.appMode)"
+        )
+        // Also request location quietly if already authorized so distances & map user location work
+        location.promptLocationAuth()
+      }
     }
 
-    #warning("notification is sent by appMode.didSet - is there a better way?")
-    NotificationCenter.default.addObserver(
+    retriggerObserver = NotificationCenter.default.addObserver(
       forName: Notification.Name("LuasWatch.RetriggerTimer"),
-      object: nil, queue: nil
-    ) { _ in
-      self.fireAndScheduleTimer()
+      object: nil, queue: .main
+    ) { [weak self] _ in
+      self?.fireAndScheduleTimer()
     }
+  }
+
+  /// Called when the user taps "Continue" on the pre-permission onboarding explanation screen.
+  @MainActor
+  func requestLocationPermission() {
+    logger.info("User tapped Continue on pre-permission screen -> prompting location auth")
+    isDeferringLocationPrompt = false
+    location.promptLocationAuth()
+  }
+
+  /// Manually retries GPS acquisition with a fresh grace window (e.g., after an 8s timeout).
+  @MainActor
+  func retryLocation() {
+    logger.info("Manual location retry requested")
+    isDeferringLocationPrompt = false
+    locationStatus.didTimeOutWaitingForLocation = false
+    locationStatus.isAcquiringLocation = true
+    if appModel.appMode.needsLocation {
+      updateWithAnimation(to: .gettingLocation)
+    }
+    cancelLocationGraceTimer()
+    startLocationGraceTimerIfNeeded()
+    location.update()
+  }
+
+  internal func startLocationGraceTimerIfNeeded() {
+    guard locationGraceTask == nil else { return }
+
+    locationGraceTask = Task { @MainActor [weak self] in
+      try? await Task.sleep(nanoseconds: Self.locationGraceTimeoutSeconds * 1_000_000_000)
+      guard !Task.isCancelled, let self else { return }
+      self.locationGraceTask = nil
+
+      guard self.appModel.latestLocation == nil, !self.locationStatus.isDenied else { return }
+
+      self.logger.info("GPS acquisition grace window elapsed without fix")
+      self.locationStatus.isAcquiringLocation = false
+      self.locationStatus.didTimeOutWaitingForLocation = true
+
+      if self.appModel.appMode.needsLocation {
+        self.updateWithAnimation(
+          to: .errorGettingLocation(LocationStatusModel.friendlyLocationUnavailableMessage)
+        )
+      }
+    }
+  }
+
+  internal func cancelLocationGraceTimer() {
+    locationGraceTask?.cancel()
+    locationGraceTask = nil
   }
 
   func invalidateTimer() {
     timer?.invalidate()
+    timer = nil
   }
 
   func fireAndScheduleTimer() {
     logger.info(#function)
 
     invalidateTimer()
-
-    /// when we tap a station in sidebarView and force a retrigger, it's still up & we would ignore it -> let's override this check
     appModel.allowStationTabviewUpdates = true
 
-    // fire and schedule
     timerDidFire()
     scheduleTimer()
   }
 
-  // schedule timer for regular interval
   internal func scheduleTimer() {
     logger.info("\(#function)")
 
@@ -130,42 +182,62 @@ class Coordinator: NSObject {
   @objc func timerDidFire() {
     logger.info("\(#function)")
 
-    guard appModel.allowStationTabviewUpdates == true else {
-      logger.debug(
-        "SidebarView is up -> ignore timer firing so we don't interfere UI")
-      return
-    }
-
     if let station = appModel.appMode.specificStation {
-
-      logger.debug("User selected station -> skip location update")
+      logger.debug("User selected station -> fetch due times directly")
       handle(station)
-
+      Task { @MainActor in
+        self.refreshLocationInBackgroundIfNeeded()
+      }
+    } else if isDeferringLocationPrompt {
+      logger.debug("Skipping location update while pre-permission onboarding is shown")
     } else {
-
-      // User has NOT selected a specific station
-
       if let latestLocation = appModel.latestLocation,
         latestLocation.isQuiteRecent()
       {
-        logger.debug(
-          "User has NOT selected specific station & we have a recent location -> skip location update"
-        )
+        logger.debug("Recent location available -> resolve closest station")
         didGetLocation(latestLocation)
       } else {
-        logger.debug(
-          "User has NOT selected specific station & only outdated location \(self.appModel.latestLocation?.timestamp.timeIntervalSinceNow ?? 0) -> wait for location update"
-        )
+        logger.debug("Requesting fresh location update")
+        Task { @MainActor in
+          if !self.locationStatus.isDenied && !self.locationStatus.didTimeOutWaitingForLocation {
+            self.locationStatus.isAcquiringLocation = true
+            self.startLocationGraceTimerIfNeeded()
+          }
+        }
         location.update()
       }
     }
   }
 
-  #if DEBUG
-    private func executeAfterDelay(_ block: @escaping () -> Void) {
-      DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-        block()
-      }
+  /// Quietly refreshes location when authorized and stale so walking distance,
+  /// catchability hints, and Nearby Stops stay accurate even in specific-station mode.
+  @MainActor
+  private func refreshLocationInBackgroundIfNeeded() {
+    guard !isDeferringLocationPrompt, locationStatus.isAuthorized else { return }
+    let isFresh = appModel.latestLocation?.isQuiteRecent() ?? false
+    if !isFresh {
+      logger.debug("Refreshing stale location in background for specific station mode")
+      location.update()
     }
-  #endif
+  }
+
+  /// Async pull-to-refresh entry point for SwiftUI `.refreshable`.
+  @MainActor
+  func refreshNow() async {
+    feedStatus.isManuallyRefreshing = true
+    defer { feedStatus.isManuallyRefreshing = false }
+
+    if let station = appModel.appMode.specificStation ?? appModel.selectedStation {
+      refreshLocationInBackgroundIfNeeded()
+      await fetchDueTimes(for: station)
+    } else if !isDeferringLocationPrompt {
+      retryLocation()
+    }
+  }
+
+  /// Fetches live times for a station preview (e.g., tapping a pin on the Map tab
+  /// or highlighting the closest stop during onboarding) without mutating the Live tab station.
+  func fetchPreviewDueTimes(for station: TrainStation) async throws -> TrainsByDirection {
+    try await api.dueTimes(for: station)
+  }
 }

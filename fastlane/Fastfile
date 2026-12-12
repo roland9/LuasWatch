@@ -8,7 +8,7 @@ default_platform(:ios)
 platform :ios do
 
   before_all do |lane, options|
-    xcversion(version: "16.1")
+    xcversion(version: "16.1") unless lane == :beta_ios
   end
 
   def build_app
@@ -22,7 +22,17 @@ platform :ios do
     )
   end
 
-  desc "Push a new beta build to TestFlight"
+  def build_ios_app
+    gym(
+      scheme: "LuasWatchiOS",
+      destination: "generic/platform=iOS",
+      export_method: "app-store",
+      export_xcargs: "-allowProvisioningUpdates",
+      output_directory: "build/ios"
+    )
+  end
+
+  desc "Push a new watchOS beta build to TestFlight"
   lane :beta do
 
     api_key = app_store_connect_api_key(
@@ -45,6 +55,33 @@ platform :ios do
         force: true
     )
     add_git_tag(tag: "testflight-#{lane_context[SharedValues::BUILD_NUMBER]}")
+    push_to_git_remote
+  end
+
+  desc "Push a new unified iOS + watchOS beta build to TestFlight"
+  lane :beta_ios do
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV["TESTFLIGHT_KEY_ID"],
+      issuer_id: ENV["TESTFLIGHT_KEY_ISSUER_ID"],
+      key_filepath: "fastlane/#{ENV["TESTFLIGHT_KEY_FILENAME"]}"
+    )
+
+    increment_build_number
+
+    build_ios_app
+
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: "ie.mapps.LuasWatch",
+      skip_waiting_for_build_processing: true
+    )
+
+    commit_version_bump(
+      message: "iOS Build Version Bump by fastlane for TestFlight release",
+      force: true
+    )
+    add_git_tag(tag: "testflight-ios-#{lane_context[SharedValues::BUILD_NUMBER]}")
     push_to_git_remote
   end
 
