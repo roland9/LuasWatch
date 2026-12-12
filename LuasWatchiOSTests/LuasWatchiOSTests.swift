@@ -224,4 +224,38 @@ final class LuasWatchiOSTests: XCTestCase {
     let popular = StationDistanceHelper.popularStations(from: directory)
     XCTAssertEqual(popular.map(\.shortCode), ["STS", "OGP", "HEU", "CON", "ABB"])
   }
+
+  func testLocationFreshnessForWalkingHints() {
+    let now = Date()
+    let recent = CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: 53.3391, longitude: -6.2611),
+      altitude: 0,
+      horizontalAccuracy: 10,
+      verticalAccuracy: 10,
+      timestamp: now.addingTimeInterval(-10)
+    )
+    let oneMinuteOld = CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: 53.3391, longitude: -6.2611),
+      altitude: 0,
+      horizontalAccuracy: 10,
+      verticalAccuracy: 10,
+      timestamp: now.addingTimeInterval(-60)
+    )
+    let stale = CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: 53.3391, longitude: -6.2611),
+      altitude: 0,
+      horizontalAccuracy: 10,
+      verticalAccuracy: 10,
+      timestamp: now.addingTimeInterval(-180)
+    )
+
+    XCTAssertTrue(recent.isQuiteRecent())
+    XCTAssertTrue(recent.isFreshForWalkingHints(now: now))
+
+    XCTAssertFalse(oneMinuteOld.isQuiteRecent())
+    XCTAssertTrue(oneMinuteOld.isFreshForWalkingHints(now: now))
+
+    XCTAssertFalse(stale.isQuiteRecent())
+    XCTAssertFalse(stale.isFreshForWalkingHints(now: now))
+  }
 }

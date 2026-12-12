@@ -185,6 +185,9 @@ class Coordinator: NSObject {
     if let station = appModel.appMode.specificStation {
       logger.debug("User selected station -> fetch due times directly")
       handle(station)
+      Task { @MainActor in
+        self.refreshLocationInBackgroundIfNeeded()
+      }
     } else if isDeferringLocationPrompt {
       logger.debug("Skipping location update while pre-permission onboarding is shown")
     } else {
@@ -206,6 +209,18 @@ class Coordinator: NSObject {
     }
   }
 
+  /// Quietly refreshes location when authorized and stale so walking distance,
+  /// catchability hints, and Nearby Stops stay accurate even in specific-station mode.
+  @MainActor
+  private func refreshLocationInBackgroundIfNeeded() {
+    guard !isDeferringLocationPrompt, locationStatus.isAuthorized else { return }
+    let isFresh = appModel.latestLocation?.isQuiteRecent() ?? false
+    if !isFresh {
+      logger.debug("Refreshing stale location in background for specific station mode")
+      location.update()
+    }
+  }
+
   /// Async pull-to-refresh entry point for SwiftUI `.refreshable`.
   @MainActor
   func refreshNow() async {
@@ -213,6 +228,7 @@ class Coordinator: NSObject {
     defer { feedStatus.isManuallyRefreshing = false }
 
     if let station = appModel.appMode.specificStation ?? appModel.selectedStation {
+      refreshLocationInBackgroundIfNeeded()
       await fetchDueTimes(for: station)
     } else if !isDeferringLocationPrompt {
       retryLocation()

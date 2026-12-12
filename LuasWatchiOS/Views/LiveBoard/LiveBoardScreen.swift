@@ -58,8 +58,15 @@ struct LiveBoardScreen: View {
     !appModel.locationDenied && !isOutsideDublin
   }
 
+  private var freshDublinLocation: CLLocation? {
+    guard isInDublinArea, let loc = appModel.latestLocation, loc.isFreshForWalkingHints() else {
+      return nil
+    }
+    return loc
+  }
+
   private var walkMinutes: Int? {
-    guard isInDublinArea, let station = activeStation, let loc = appModel.latestLocation else {
+    guard let station = activeStation, let loc = freshDublinLocation else {
       return nil
     }
     return StationDistanceHelper.estimatedWalkMinutes(from: loc, to: station)
@@ -144,18 +151,6 @@ struct LiveBoardScreen: View {
       .toolbarTitleMenu {
         stationSwitcherMenuContent
       }
-      .toolbar {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            hapticCount += 1
-            Task { await onRefresh() }
-          } label: {
-            Image(systemName: "arrow.clockwise")
-              .foregroundStyle(LEDTheme.ledAmber)
-          }
-          .accessibilityLabel("Refresh departure board")
-        }
-      }
       .onAppear {
         syncStationControls()
         reminderManager.pruneExpired()
@@ -190,7 +185,7 @@ struct LiveBoardScreen: View {
             .lineLimit(2)
             .minimumScaleFactor(0.8)
 
-          if isInDublinArea, let loc = appModel.latestLocation {
+          if let loc = freshDublinLocation {
             let dist = StationDistanceHelper.formattedDistance(from: loc, to: station)
             HStack(spacing: 6) {
               Image(systemName: "figure.walk")

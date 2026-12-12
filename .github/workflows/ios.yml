@@ -1,31 +1,78 @@
-name: run LuasKit test suite on watchOS simulator
+name: Build and Test
 
 on:
   push:
     branches: [ "develop" ]
   pull_request:
     branches: [ "develop" ]
+  workflow_dispatch:
 
 jobs:
-  build:
-    name: Build and Test LuasAPI scheme using watchOS simulator
+  build-and-test:
+    name: Build and Test Packages, iOS, and watchOS
     runs-on: macos-15
-    env:
-      scheme: 'LuasAPI'
-      project: 'LuasWatch.xcodeproj'
-      platform: 'watchOS Simulator'
-      device: 'Apple Watch SE (40mm) (2nd generation)'
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
-      - name: Setup Swift
-        uses: SwiftyLab/setup-swift@latest
+        uses: actions/checkout@v4
 
-      - name: Build
+      - name: Select latest installed Xcode
         run: |
-          # xcrun xctrace returns via stderr, not the expected stdout (see https://developer.apple.com/forums/thread/663959)
-          xcodebuild build-for-testing -scheme "$scheme" -project "$project" -destination "platform=$platform,name=$device"
-      - name: Test
+          XCODE_APP=$(python3 -c '
+          import glob, os, plistlib
+          best = None
+          for p in glob.glob("/Applications/Xcode*.app"):
+              if os.path.islink(p):
+                  continue
+              plist = os.path.join(p, "Contents", "Info.plist")
+              if not os.path.exists(plist):
+                  continue
+              with open(plist, "rb") as f:
+                  v = plistlib.load(f).get("CFBundleShortVersionString", "0")
+              key = tuple(int(x) for x in v.split(".") if x.isdigit())
+              if best is None or key > best[0]:
+                  best = (key, p)
+          print(best[1] if best else "/Applications/Xcode.app")
+          ')
+          echo "Selecting $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          swift --version
+
+      - name: Test LuasAPI Swift Package
+        run: swift test --package-path LuasAPI
+
+      - name: Test LuasApp Swift Package
+        run: swift test --package-path LuasApp --no-parallel
+
+      - name: Test LuasWatchiOS
         run: |
-          xcodebuild test-without-building -scheme "$scheme" -project "$project" -destination "platform=$platform,name=$device"
+          IOS_SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          data = json.load(sys.stdin)["devices"]
+          def runtime_key(name):
+              m = re.search(r"SimRuntime\.iOS-(\d+(?:-\d+)*)", name)
+              return tuple(int(x) for x in m.group(1).split("-")) if m else ()
+          runtimes = sorted((r for r in data if "SimRuntime.iOS-" in r), key=runtime_key, reverse=True)
+          for r in runtimes:
+              for d in data[r]:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      print(d["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          ')
+          echo "Selected iOS Simulator UDID: $IOS_SIM_ID"
+          xcodebuild test \
+            -project LuasWatch.xcodeproj \
+            -scheme LuasWatchiOS \
+            -destination "platform=iOS Simulator,id=$IOS_SIM_ID" \
+            -parallel-testing-enabled NO \
+            -only-testing:LuasWatchiOSTests
+
+      - name: Build LuasWatch Watch App
+        run: |
+          xcodebuild build \
+            -project LuasWatch.xcodeproj \
+            -scheme "LuasWatch Watch App" \
+            -destination "generic/platform=watchOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO

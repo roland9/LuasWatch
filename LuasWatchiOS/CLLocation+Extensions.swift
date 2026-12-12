@@ -10,6 +10,12 @@ extension CLLocation {
   func isQuiteRecent() -> Bool {
     timestamp.timeIntervalSinceNow > -20.0
   }
+
+  /// Locations older than 2 minutes shouldn't be used to dim/grey out upcoming trams
+  /// (e.g., when returning to the app after walking toward a favourite stop).
+  func isFreshForWalkingHints(now: Date = Date()) -> Bool {
+    now.timeIntervalSince(timestamp) < 120.0
+  }
 }
 
 extension CLAuthorizationStatus {
