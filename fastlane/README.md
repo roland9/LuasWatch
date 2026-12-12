@@ -21,7 +21,15 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 [bundle exec] fastlane ios beta
 ```
 
-Push a new beta build to TestFlight
+Push a new watchOS beta build to TestFlight
+
+### ios beta_ios
+
+```sh
+[bundle exec] fastlane ios beta_ios
+```
+
+Push a new unified iOS + watchOS beta build to TestFlight
 
 ### ios test
 
