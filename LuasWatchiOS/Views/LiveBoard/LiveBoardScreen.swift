@@ -61,52 +61,54 @@ struct LiveBoardScreen: View {
   var body: some View {
     NavigationStack {
       ScrollView {
-        VStack(alignment: .leading, spacing: 18) {
-          if let station = activeStation {
-            stationHeader(for: station)
-          }
-
-          LEDDepartureBoardView(
-            appState: appModel.appState,
-            direction: direction,
-            lastUpdated: feedStatus.lastUpdated,
-            walkMinutes: walkMinutes,
-            activeReminder: reminderManager.activeReminder,
-            onTapTrain: { station, train, dueMins in
-              hapticCount += 1
-              reminderDraft = ReminderDraft(
-                station: station,
-                train: train,
-                dueMinutes: dueMins,
-                walkMinutes: walkMinutes
-              )
-            },
-            onRetry: {
-              hapticCount += 1
-              Task { await onRefresh() }
-            },
-            onOpenStations: onOpenStations,
-            onOpenMap: onOpenMap,
-            onGrantLocation: {
-              appModel.appState = .gettingLocation
-            }
-          )
-
-          if let reminder = reminderManager.activeReminder, reminder.fireDate > Date() {
-            activeReminderBanner(reminder)
-          }
-
-          if let station = activeStation {
-            directionControl(for: station)
-          }
-
+        VStack(alignment: .leading, spacing: 16) {
           if !favouriteStations.isEmpty {
-            favouritesQuickStrip
+            topQuickSwitchRail
           }
 
-          nearbyQuickSection
+          VStack(alignment: .leading, spacing: 18) {
+            if let station = activeStation {
+              stationHeader(for: station)
+            }
+
+            LEDDepartureBoardView(
+              appState: appModel.appState,
+              direction: direction,
+              lastUpdated: feedStatus.lastUpdated,
+              walkMinutes: walkMinutes,
+              activeReminder: reminderManager.activeReminder,
+              onTapTrain: { station, train, dueMins in
+                hapticCount += 1
+                reminderDraft = ReminderDraft(
+                  station: station,
+                  train: train,
+                  dueMinutes: dueMins,
+                  walkMinutes: walkMinutes
+                )
+              },
+              onRetry: {
+                hapticCount += 1
+                Task { await onRefresh() }
+              },
+              onOpenStations: onOpenStations,
+              onOpenMap: onOpenMap,
+              onGrantLocation: {
+                appModel.appState = .gettingLocation
+              }
+            )
+
+            if let reminder = reminderManager.activeReminder, reminder.fireDate > Date() {
+              activeReminderBanner(reminder)
+            }
+
+            if let station = activeStation {
+              directionControl(for: station)
+            }
+
+            nearbyQuickSection
+          }
+          .padding(.horizontal, 16)
         }
-        .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 28)
         .animation(Self.directionTransitionAnimation, value: direction)
@@ -119,6 +121,9 @@ struct LiveBoardScreen: View {
       .navigationTitle("Live Departures")
       .navigationBarTitleDisplayMode(.inline)
       .toolbarBackground(LEDTheme.appBackground, for: .navigationBar)
+      .toolbarTitleMenu {
+        stationSwitcherMenuContent
+      }
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           Button {
@@ -220,7 +225,7 @@ struct LiveBoardScreen: View {
           StationDistanceHelper.openWalkingDirections(to: station)
         }
 
-        if appModel.appMode != .closest && !appModel.locationDenied {
+        if favouriteStations.isEmpty && appModel.appMode != .closest && !appModel.locationDenied {
           actionChip(title: "Nearest", systemImage: "location.fill") {
             hapticCount += 1
             onSelectMode(.closest)
@@ -336,49 +341,151 @@ struct LiveBoardScreen: View {
     }
   }
 
-  // MARK: - Quick Switch: Favourites
+  // MARK: - Top Quick-Switch Rail & Nav Title Menu (Option 2 + Option 4)
 
-  private var favouritesQuickStrip: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Text("FAVOURITES")
-        .font(.system(size: 11, weight: .bold, design: .monospaced))
-        .tracking(1.0)
-        .foregroundStyle(.secondary)
-
+  private var topQuickSwitchRail: some View {
+    ScrollViewReader { proxy in
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 8) {
-          ForEach(favouriteStations) { station in
-            let isSelected = activeStation?.shortCode == station.shortCode
+          if !appModel.locationDenied {
+            let isNearestActive = appModel.appMode == .closest
             Button {
               hapticCount += 1
-              onSelectStation(station, .favourite(station))
+              onSelectMode(.closest)
             } label: {
-              HStack(spacing: 7) {
-                Circle()
-                  .fill(LEDTheme.lineColor(for: station.route))
-                  .frame(width: 8, height: 8)
-                Text(station.name)
-                  .font(.subheadline.weight(isSelected ? .bold : .medium))
-                  .foregroundStyle(isSelected ? LEDTheme.ledAmberBright : .white.opacity(0.9))
+              HStack(spacing: 5) {
+                Image(systemName: "location.fill")
+                  .font(.system(size: 11, weight: .semibold))
+                  .foregroundStyle(isNearestActive ? LEDTheme.ledAmberBright : .secondary)
+                Text("Nearest")
+                  .font(.subheadline.weight(isNearestActive ? .bold : .medium))
+                  .foregroundStyle(isNearestActive ? LEDTheme.ledAmberBright : .white.opacity(0.88))
               }
               .padding(.horizontal, 12)
-              .padding(.vertical, 9)
+              .padding(.vertical, 7)
               .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                  .fill(isSelected ? LEDTheme.cardSurfaceElevated : LEDTheme.cardSurface)
+                Capsule()
+                  .fill(isNearestActive ? LEDTheme.cardSurfaceElevated : LEDTheme.cardSurface)
                   .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    Capsule()
                       .strokeBorder(
-                        isSelected ? LEDTheme.ledAmber.opacity(0.65) : LEDTheme.cardStroke,
+                        isNearestActive ? LEDTheme.ledAmber.opacity(0.70) : LEDTheme.cardStroke,
                         lineWidth: 1
                       )
                   )
               )
             }
             .buttonStyle(.plain)
+            .id("nearest")
+          }
+
+          ForEach(favouriteStations) { station in
+            let isSelected = activeStation?.shortCode == station.shortCode && appModel.appMode != .closest
+            Button {
+              hapticCount += 1
+              onSelectStation(station, .favourite(station))
+            } label: {
+              HStack(spacing: 6) {
+                Circle()
+                  .fill(LEDTheme.lineColor(for: station.route))
+                  .frame(width: 7, height: 7)
+                Text(station.name)
+                  .font(.subheadline.weight(isSelected ? .bold : .medium))
+                  .foregroundStyle(isSelected ? LEDTheme.ledAmberBright : .white.opacity(0.90))
+              }
+              .padding(.horizontal, 12)
+              .padding(.vertical, 7)
+              .background(
+                Capsule()
+                  .fill(isSelected ? LEDTheme.cardSurfaceElevated : LEDTheme.cardSurface)
+                  .overlay(
+                    Capsule()
+                      .strokeBorder(
+                        isSelected ? LEDTheme.ledAmber.opacity(0.70) : LEDTheme.cardStroke,
+                        lineWidth: 1
+                      )
+                  )
+              )
+            }
+            .buttonStyle(.plain)
+            .id(station.shortCode)
+          }
+        }
+        .padding(.horizontal, 16)
+      }
+      .onChange(of: activeStation?.shortCode) { _, newCode in
+        withAnimation(.easeInOut(duration: 0.25)) {
+          if appModel.appMode == .closest {
+            proxy.scrollTo("nearest", anchor: .leading)
+          } else if let newCode {
+            proxy.scrollTo(newCode, anchor: .center)
           }
         }
       }
+      .onChange(of: appModel.appMode) { _, newMode in
+        if newMode == .closest {
+          withAnimation(.easeInOut(duration: 0.25)) {
+            proxy.scrollTo("nearest", anchor: .leading)
+          }
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var stationSwitcherMenuContent: some View {
+    if !appModel.locationDenied {
+      Button {
+        hapticCount += 1
+        onSelectMode(.closest)
+      } label: {
+        Label(
+          "Nearest Stop",
+          systemImage: appModel.appMode == .closest ? "checkmark" : "location.fill"
+        )
+      }
+
+      if appModel.latestLocation != nil {
+        Button {
+          hapticCount += 1
+          onSelectMode(.closestOtherLine)
+        } label: {
+          Label(
+            "Closest Other Line",
+            systemImage: appModel.appMode == .closestOtherLine ? "checkmark" : "arrow.left.arrow.right"
+          )
+        }
+      }
+    }
+
+    if !favouriteStations.isEmpty {
+      Section("Favourites") {
+        ForEach(favouriteStations) { station in
+          let isSelected = activeStation?.shortCode == station.shortCode && appModel.appMode != .closest
+          Button {
+            hapticCount += 1
+            onSelectStation(station, .favourite(station))
+          } label: {
+            Label(
+              "\(station.name) (\(station.route == .red ? "Red" : "Green"))",
+              systemImage: isSelected ? "checkmark" : "heart.fill"
+            )
+          }
+        }
+      }
+    } else {
+      Section("Favourites") {
+        Text("Tap ♡ on any stop to save")
+      }
+    }
+
+    Divider()
+
+    Button {
+      hapticCount += 1
+      onOpenStations()
+    } label: {
+      Label("Browse All 67 Stops", systemImage: "list.bullet")
     }
   }
 
