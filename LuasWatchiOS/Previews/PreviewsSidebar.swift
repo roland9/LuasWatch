@@ -16,9 +16,15 @@ import SwiftUI
     )
 
     StationsDirectoryScreen(
+      isOnboarding: false,
+      locationStatus: LocationStatusModel(initialStatus: .authorizedWhenInUse),
       recentStore: RecentStationsStore(),
+      fetchPreview: { _ in trainsGreen },
       onSelectStation: { _, _ in },
-      onSelectMode: { _ in }
+      onSelectMode: { _ in },
+      onRequestLocation: {},
+      onRetryLocation: {},
+      onOpenMap: {}
     )
     .environmentObject(appModel)
     .modelContainer(Previews().container)

@@ -16,15 +16,40 @@ struct StationsDirectoryScreen: View {
   @Query(sort: \FavouriteStation.dateAdded, order: .reverse)
   private var favouriteRecords: [FavouriteStation]
 
+  let isOnboarding: Bool
+  let locationStatus: LocationStatusModel
   let recentStore: RecentStationsStore
+  let fetchPreview: (TrainStation) async throws -> TrainsByDirection
   let onSelectStation: (TrainStation, AppMode) -> Void
   let onSelectMode: (AppMode) -> Void
+  let onRequestLocation: () -> Void
+  let onRetryLocation: () -> Void
+  let onOpenMap: () -> Void
 
   @State private var searchText = ""
   @State private var selectedBrowseRoute: Route = .green
   @State private var hapticCount = 0
 
   private let directory = TrainStations()
+
+  private var locationPhase: OnboardingLocationPhase {
+    locationStatus.phase(latestLocation: appModel.latestLocation, directory: directory)
+  }
+
+  private var isInDublinArea: Bool {
+    StationDistanceHelper.isWithinDublinArea(appModel.latestLocation, directory: directory)
+  }
+
+  private var isOutsideDublin: Bool {
+    appModel.latestLocation != nil && !isInDublinArea
+  }
+
+  private var closestDublinStation: TrainStation? {
+    if case .foundInDublin(let station, _) = locationPhase {
+      return station
+    }
+    return nil
+  }
 
   private var favouriteShortCodes: Set<String> {
     Set(favouriteRecords.map(\.shortCode))
@@ -65,7 +90,41 @@ struct StationsDirectoryScreen: View {
         if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
           searchResultsSection
         } else {
-          autoLocationSection
+          if isOnboarding {
+            OnboardingStationsHeaderView(
+              phase: locationPhase,
+              userLocation: appModel.latestLocation,
+              directory: directory,
+              favouriteShortCodes: favouriteShortCodes,
+              fetchPreview: fetchPreview,
+              onSelectMode: { mode in
+                hapticCount += 1
+                onSelectMode(mode)
+              },
+              onSelectStation: { station, mode in
+                hapticCount += 1
+                onSelectStation(station, mode)
+              },
+              onToggleFavourite: { station in
+                hapticCount += 1
+                modelContext.toggleFavouriteStation(shortCode: station.shortCode)
+              },
+              onRequestLocation: {
+                hapticCount += 1
+                onRequestLocation()
+              },
+              onRetryLocation: {
+                hapticCount += 1
+                onRetryLocation()
+              },
+              onOpenMap: {
+                hapticCount += 1
+                onOpenMap()
+              }
+            )
+          } else {
+            autoLocationSection
+          }
 
           if !favouriteStations.isEmpty {
             favouritesSection
@@ -88,7 +147,7 @@ struct StationsDirectoryScreen: View {
         placement: .navigationBarDrawer(displayMode: .always),
         prompt: "Search 67 Luas stops or codes"
       )
-      .navigationTitle("Stations")
+      .navigationTitle(isOnboarding ? "Choose Your Stop" : "Stations")
       .navigationBarTitleDisplayMode(.large)
       .toolbarBackground(LEDTheme.appBackground, for: .navigationBar)
       .sensoryFeedback(.selection, trigger: hapticCount)
@@ -116,36 +175,48 @@ struct StationsDirectoryScreen: View {
   // MARK: - Auto Location Section
 
   private var autoLocationSection: some View {
-    Section {
+    let automaticDisabled = appModel.locationDenied || isOutsideDublin
+
+    return Section {
       Button {
         hapticCount += 1
         onSelectMode(.closest)
       } label: {
         HStack(spacing: 12) {
           Image(systemName: "location.fill.viewfinder")
-            .foregroundStyle(LEDTheme.ledAmber)
+            .foregroundStyle(automaticDisabled ? Color.secondary : LEDTheme.ledAmber)
             .frame(width: 24)
           VStack(alignment: .leading, spacing: 2) {
             Text("Closest Stop")
-              .foregroundStyle(.white)
+              .foregroundStyle(automaticDisabled ? Color.secondary : Color.white)
               .fontWeight(appModel.appMode == .closest ? .bold : .medium)
-            if let loc = appModel.latestLocation,
+            if isInDublinArea,
+              let loc = appModel.latestLocation,
               let closest = directory.closestStation(from: loc)
             {
               Text("\(closest.name) · \(StationDistanceHelper.formattedDistance(from: loc, to: closest))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            } else if locationStatus.isAcquiringLocation {
+              HStack(spacing: 6) {
+                ProgressView()
+                  .tint(LEDTheme.ledAmber)
+                  .scaleEffect(0.65)
+                Text("Locating...")
+                  .font(.caption)
+                  .foregroundStyle(.secondary)
+              }
             }
           }
           Spacer()
-          if appModel.appMode == .closest {
+          if appModel.appMode == .closest && !automaticDisabled {
             Image(systemName: "checkmark")
               .font(.caption.weight(.bold))
               .foregroundStyle(LEDTheme.ledAmber)
           }
         }
       }
-      .disabled(appModel.locationDenied)
+      .disabled(automaticDisabled)
       .listRowBackground(LEDTheme.cardSurface)
 
       Button {
@@ -154,13 +225,14 @@ struct StationsDirectoryScreen: View {
       } label: {
         HStack(spacing: 12) {
           Image(systemName: "arrow.left.arrow.right.circle.fill")
-            .foregroundStyle(LEDTheme.ledAmber.opacity(0.85))
+            .foregroundStyle(automaticDisabled ? Color.secondary : LEDTheme.ledAmber.opacity(0.85))
             .frame(width: 24)
           VStack(alignment: .leading, spacing: 2) {
             Text("Closest Other Line")
-              .foregroundStyle(.white)
+              .foregroundStyle(automaticDisabled ? Color.secondary : Color.white)
               .fontWeight(appModel.appMode == .closestOtherLine ? .bold : .medium)
-            if let loc = appModel.latestLocation,
+            if isInDublinArea,
+              let loc = appModel.latestLocation,
               let closest = directory.closestStation(from: loc),
               let other = directory.closestStation(from: loc, route: closest.route.other)
             {
@@ -170,20 +242,22 @@ struct StationsDirectoryScreen: View {
             }
           }
           Spacer()
-          if appModel.appMode == .closestOtherLine {
+          if appModel.appMode == .closestOtherLine && !automaticDisabled {
             Image(systemName: "checkmark")
               .font(.caption.weight(.bold))
               .foregroundStyle(LEDTheme.ledAmber)
           }
         }
       }
-      .disabled(appModel.locationDenied)
+      .disabled(automaticDisabled)
       .listRowBackground(LEDTheme.cardSurface)
     } header: {
       Text("Automatic")
     } footer: {
       if appModel.locationDenied {
         Text("Location access is disabled. You can still browse or search any stop below.")
+      } else if isOutsideDublin {
+        Text("You're currently outside the Dublin Luas area — browse or search any of the 67 stops below.")
       }
     }
   }
@@ -304,7 +378,7 @@ struct StationsDirectoryScreen: View {
             HStack(spacing: 6) {
               Text(station.shortCode)
                 .font(.system(size: 10, weight: .bold, design: .monospaced))
-              if let loc = appModel.latestLocation {
+              if isInDublinArea, let loc = appModel.latestLocation {
                 Text("· \(StationDistanceHelper.formattedDistance(from: loc, to: station))")
                   .font(.caption2)
               }
@@ -366,7 +440,14 @@ struct StationsDirectoryScreen: View {
               Text(station.name)
                 .font(.body.weight(isCurrent ? .bold : .regular))
                 .foregroundStyle(isCurrent ? LEDTheme.ledAmberBright : .white)
-              if station.isFinalStop {
+              if closestDublinStation?.shortCode == station.shortCode {
+                Text("NEAREST")
+                  .font(.system(size: 9, weight: .bold, design: .monospaced))
+                  .foregroundStyle(.black)
+                  .padding(.horizontal, 5)
+                  .padding(.vertical, 1)
+                  .background(Capsule().fill(LEDTheme.ledAmber))
+              } else if station.isFinalStop {
                 Text("END")
                   .font(.system(size: 9, weight: .bold, design: .monospaced))
                   .foregroundStyle(.secondary)
@@ -375,7 +456,7 @@ struct StationsDirectoryScreen: View {
                   .background(Capsule().fill(Color.white.opacity(0.08)))
               }
             }
-            if let loc = appModel.latestLocation {
+            if isInDublinArea, let loc = appModel.latestLocation {
               Text(StationDistanceHelper.formattedDistance(from: loc, to: station))
                 .font(.caption2)
                 .foregroundStyle(.secondary)

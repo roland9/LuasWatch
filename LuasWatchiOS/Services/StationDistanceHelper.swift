@@ -13,6 +13,24 @@ enum StationDistanceHelper {
   static let walkingMetersPerMinute: Double = 80.0
   /// Beyond this distance, catchability hints aren't useful (user isn't walking to the stop).
   static let maxWalkableDistanceMeters: Double = 2_500.0
+  /// Maximum distance from the closest Luas stop to be considered within the Dublin service area.
+  static let dublinAreaRadiusMeters: CLLocationDistance = 50_000.0
+  /// Popular central stops spanning Green & Red lines for out-of-Dublin / no-GPS quick selection.
+  static let popularShortCodes: [String] = ["STS", "OGP", "HEU", "CON", "ABB"]
+
+  static func isWithinDublinArea(
+    _ userLocation: CLLocation?,
+    directory: TrainStations = TrainStations()
+  ) -> Bool {
+    guard let userLocation, let closest = directory.closestStation(from: userLocation) else {
+      return false
+    }
+    return closest.location.distance(from: userLocation) <= dublinAreaRadiusMeters
+  }
+
+  static func popularStations(from directory: TrainStations = TrainStations()) -> [TrainStation] {
+    popularShortCodes.compactMap { directory.station(shortCode: $0) }
+  }
 
   static func distanceMeters(from userLocation: CLLocation, to station: TrainStation) -> CLLocationDistance {
     station.location.distance(from: userLocation)

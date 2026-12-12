@@ -17,6 +17,7 @@ struct LiveBoardScreen: View {
   private var favouriteRecords: [FavouriteStation]
 
   let feedStatus: LiveFeedStatus
+  let locationStatus: LocationStatusModel
   let reminderManager: DepartureReminderManager
   let onRefresh: () async -> Void
   let onSelectStation: (TrainStation, AppMode) -> Void
@@ -24,6 +25,7 @@ struct LiveBoardScreen: View {
   let onShowOnMap: (TrainStation) -> Void
   let onOpenStations: () -> Void
   let onOpenMap: () -> Void
+  let onRetryLocation: () -> Void
 
   @State private var direction: Direction = .both
   @State private var isFavourite: Bool = false
@@ -44,8 +46,22 @@ struct LiveBoardScreen: View {
     }
   }
 
+  private var isInDublinArea: Bool {
+    StationDistanceHelper.isWithinDublinArea(appModel.latestLocation, directory: directory)
+  }
+
+  private var isOutsideDublin: Bool {
+    appModel.latestLocation != nil && !isInDublinArea
+  }
+
+  private var canUseNearestShortcuts: Bool {
+    !appModel.locationDenied && !isOutsideDublin
+  }
+
   private var walkMinutes: Int? {
-    guard let station = activeStation, let loc = appModel.latestLocation else { return nil }
+    guard isInDublinArea, let station = activeStation, let loc = appModel.latestLocation else {
+      return nil
+    }
     return StationDistanceHelper.estimatedWalkMinutes(from: loc, to: station)
   }
 
@@ -54,8 +70,12 @@ struct LiveBoardScreen: View {
   }
 
   private var nearbyStations: [TrainStation] {
-    guard let loc = appModel.latestLocation else { return [] }
+    guard isInDublinArea, let loc = appModel.latestLocation else { return [] }
     return Array(directory.closestStationsSorted(from: loc).prefix(5))
+  }
+
+  private var popularStations: [TrainStation] {
+    StationDistanceHelper.popularStations(from: directory)
   }
 
   var body: some View {
@@ -170,7 +190,7 @@ struct LiveBoardScreen: View {
             .lineLimit(2)
             .minimumScaleFactor(0.8)
 
-          if let loc = appModel.latestLocation {
+          if isInDublinArea, let loc = appModel.latestLocation {
             let dist = StationDistanceHelper.formattedDistance(from: loc, to: station)
             HStack(spacing: 6) {
               Image(systemName: "figure.walk")
@@ -213,19 +233,21 @@ struct LiveBoardScreen: View {
         .accessibilityLabel(isFavourite ? "Remove from favourites" : "Add to favourites")
       }
 
-      // Quick station actions (Map, Walk Directions, Switch to Closest)
+      // Quick station actions (Map, Walk Directions when in Dublin, Switch to Closest)
       HStack(spacing: 8) {
         actionChip(title: "On Map", systemImage: "map") {
           hapticCount += 1
           onShowOnMap(station)
         }
 
-        actionChip(title: "Walk", systemImage: "arrow.triangle.turn.up.right.diamond") {
-          hapticCount += 1
-          StationDistanceHelper.openWalkingDirections(to: station)
+        if isInDublinArea {
+          actionChip(title: "Walk", systemImage: "arrow.triangle.turn.up.right.diamond") {
+            hapticCount += 1
+            StationDistanceHelper.openWalkingDirections(to: station)
+          }
         }
 
-        if favouriteStations.isEmpty && appModel.appMode != .closest && !appModel.locationDenied {
+        if favouriteStations.isEmpty && appModel.appMode != .closest && canUseNearestShortcuts {
           actionChip(title: "Nearest", systemImage: "location.fill") {
             hapticCount += 1
             onSelectMode(.closest)
@@ -347,7 +369,7 @@ struct LiveBoardScreen: View {
     ScrollViewReader { proxy in
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 8) {
-          if !appModel.locationDenied {
+          if canUseNearestShortcuts {
             let isNearestActive = appModel.appMode == .closest
             Button {
               hapticCount += 1
@@ -434,7 +456,7 @@ struct LiveBoardScreen: View {
 
   @ViewBuilder
   private var stationSwitcherMenuContent: some View {
-    if !appModel.locationDenied {
+    if canUseNearestShortcuts {
       Button {
         hapticCount += 1
         onSelectMode(.closest)
@@ -445,7 +467,7 @@ struct LiveBoardScreen: View {
         )
       }
 
-      if appModel.latestLocation != nil {
+      if isInDublinArea {
         Button {
           hapticCount += 1
           onSelectMode(.closestOtherLine)
@@ -494,14 +516,14 @@ struct LiveBoardScreen: View {
   private var nearbyQuickSection: some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
-        Text("NEARBY STOPS")
+        Text(isOutsideDublin ? "POPULAR DUBLIN STOPS" : "NEARBY STOPS")
           .font(.system(size: 11, weight: .bold, design: .monospaced))
           .tracking(1.0)
           .foregroundStyle(.secondary)
 
         Spacer()
 
-        if !appModel.locationDenied && appModel.latestLocation != nil {
+        if isInDublinArea {
           Button {
             hapticCount += 1
             onSelectMode(.closestOtherLine)
@@ -511,54 +533,59 @@ struct LiveBoardScreen: View {
               .foregroundStyle(LEDTheme.ledAmber)
           }
           .buttonStyle(.plain)
+        } else if isOutsideDublin {
+          Button {
+            hapticCount += 1
+            onOpenMap()
+          } label: {
+            Label("Dublin Map", systemImage: "map")
+              .font(.caption.weight(.semibold))
+              .foregroundStyle(LEDTheme.ledAmber)
+          }
+          .buttonStyle(.plain)
         }
       }
 
-      if let userLocation = appModel.latestLocation, !nearbyStations.isEmpty {
-        VStack(spacing: 0) {
-          ForEach(Array(nearbyStations.enumerated()), id: \.element.id) { index, station in
-            let isSelected = activeStation?.shortCode == station.shortCode
-            Button {
-              hapticCount += 1
-              onSelectStation(station, .nearby(station))
-            } label: {
-              HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 2)
-                  .fill(LEDTheme.lineColor(for: station.route))
-                  .frame(width: 4, height: 26)
-
-                VStack(alignment: .leading, spacing: 2) {
-                  Text(station.name)
-                    .font(.subheadline.weight(isSelected ? .bold : .medium))
-                    .foregroundStyle(isSelected ? LEDTheme.ledAmberBright : .white)
-                  Text(LEDTheme.lineLabel(for: station.route))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                Text(StationDistanceHelper.formattedDistance(from: userLocation, to: station))
-                  .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                  .foregroundStyle(.secondary)
-
-                Image(systemName: "chevron.right")
-                  .font(.caption2.weight(.bold))
-                  .foregroundStyle(.tertiary)
-              }
-              .padding(.horizontal, 14)
-              .padding(.vertical, 11)
-              .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            if index < nearbyStations.count - 1 {
-              Divider()
-                .overlay(LEDTheme.cardStroke)
-                .padding(.leading, 30)
-            }
-          }
+      if isInDublinArea, let userLocation = appModel.latestLocation, !nearbyStations.isEmpty {
+        quickStationListCard(stations: nearbyStations, userLocation: userLocation, modeBuilder: { .nearby($0) })
+      } else if isOutsideDublin {
+        quickStationListCard(stations: popularStations, userLocation: nil, modeBuilder: { .specific($0) })
+      } else if locationStatus.isAcquiringLocation {
+        HStack(spacing: 12) {
+          ProgressView()
+            .tint(LEDTheme.ledAmber)
+            .scaleEffect(0.85)
+          Text("Finding nearby Dublin stops...")
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+          RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(LEDTheme.cardSurface)
+            .overlay(
+              RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(LEDTheme.cardStroke, lineWidth: 1)
+            )
+        )
+      } else if locationStatus.didTimeOutWaitingForLocation && !appModel.locationDenied {
+        HStack(spacing: 12) {
+          Image(systemName: "location.slash")
+            .foregroundStyle(.secondary)
+          Text("GPS is currently unavailable. Browse all 67 stops in Stations or Map.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+          Spacer(minLength: 4)
+          Button("Retry") {
+            hapticCount += 1
+            onRetryLocation()
+          }
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(LEDTheme.ledAmber)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(
           RoundedRectangle(cornerRadius: 14, style: .continuous)
             .fill(LEDTheme.cardSurface)
@@ -587,6 +614,67 @@ struct LiveBoardScreen: View {
         )
       }
     }
+  }
+
+  private func quickStationListCard(
+    stations: [TrainStation],
+    userLocation: CLLocation?,
+    modeBuilder: @escaping (TrainStation) -> AppMode
+  ) -> some View {
+    VStack(spacing: 0) {
+      ForEach(Array(stations.enumerated()), id: \.element.id) { index, station in
+        let isSelected = activeStation?.shortCode == station.shortCode
+        Button {
+          hapticCount += 1
+          onSelectStation(station, modeBuilder(station))
+        } label: {
+          HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 2)
+              .fill(LEDTheme.lineColor(for: station.route))
+              .frame(width: 4, height: 26)
+
+            VStack(alignment: .leading, spacing: 2) {
+              Text(station.name)
+                .font(.subheadline.weight(isSelected ? .bold : .medium))
+                .foregroundStyle(isSelected ? LEDTheme.ledAmberBright : .white)
+              Text(LEDTheme.lineLabel(for: station.route))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            if let userLocation {
+              Text(StationDistanceHelper.formattedDistance(from: userLocation, to: station))
+                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                .foregroundStyle(.secondary)
+            }
+
+            Image(systemName: "chevron.right")
+              .font(.caption2.weight(.bold))
+              .foregroundStyle(.tertiary)
+          }
+          .padding(.horizontal, 14)
+          .padding(.vertical, 11)
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+
+        if index < stations.count - 1 {
+          Divider()
+            .overlay(LEDTheme.cardStroke)
+            .padding(.leading, 30)
+        }
+      }
+    }
+    .background(
+      RoundedRectangle(cornerRadius: 14, style: .continuous)
+        .fill(LEDTheme.cardSurface)
+        .overlay(
+          RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(LEDTheme.cardStroke, lineWidth: 1)
+        )
+    )
   }
 
   // MARK: - State Sync (Fixes stale direction & favourite bug)

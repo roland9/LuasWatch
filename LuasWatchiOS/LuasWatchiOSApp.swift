@@ -17,18 +17,31 @@ struct LuasWatchiOSApp: App {
 
   private let sharedModelContainer: ModelContainer = CloudKitModelContainer.makeContainer()
 
-  let appModel = AppModel()
+  let onboardingState: OnboardingState
+  let appModel: AppModel
   let location = Location()
   let feedStatus = LiveFeedStatus()
+  let locationStatus = LocationStatusModel()
   let recentStore = RecentStationsStore()
   let reminderManager = DepartureReminderManager()
   var mainCoordinator: Coordinator!
 
   init() {
+    // Evaluate onboarding before AppModel() writes default AppMode (.closest) into UserDefaults.
+    let onboarding = OnboardingState()
+    let model = AppModel()
+    self.onboardingState = onboarding
+    self.appModel = model
+
+    let deferPrompt = onboarding.shouldShowLocationPrePrompt(
+      authorizationStatus: locationStatus.authorizationStatus
+    )
     mainCoordinator = Coordinator(
-      appModel: appModel,
+      appModel: model,
       location: location,
-      feedStatus: feedStatus
+      feedStatus: feedStatus,
+      locationStatus: locationStatus,
+      deferInitialLocationPrompt: deferPrompt
     )
     mainCoordinator.start()
   }
@@ -37,6 +50,8 @@ struct LuasWatchiOSApp: App {
     WindowGroup {
       LuasMainScreen(
         feedStatus: feedStatus,
+        locationStatus: locationStatus,
+        onboardingState: onboardingState,
         recentStore: recentStore,
         reminderManager: reminderManager,
         onRefresh: {
@@ -44,6 +59,12 @@ struct LuasWatchiOSApp: App {
         },
         fetchPreview: { station in
           try await mainCoordinator.fetchPreviewDueTimes(for: station)
+        },
+        onRequestLocationPermission: {
+          mainCoordinator.requestLocationPermission()
+        },
+        onRetryLocation: {
+          mainCoordinator.retryLocation()
         }
       )
     }

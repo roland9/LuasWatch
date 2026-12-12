@@ -142,4 +142,86 @@ final class LuasWatchiOSTests: XCTestCase {
     store.record(shortCode: "ABB") // drops oldest ("STS")
     XCTAssertEqual(store.recentShortCodes, ["ABB", "RAN", "HEU"])
   }
+
+  // MARK: - Onboarding & Location Status Tests
+
+  @MainActor
+  func testLocationStatusPhasesCoverAllStates() {
+    let directory = TrainStations()
+    let dublinLocation = CLLocation(latitude: 53.3391, longitude: -6.2611) // St. Stephen's Green
+    let cupertinoLocation = CLLocation(latitude: 37.3346, longitude: -122.0090)
+
+    let model = LocationStatusModel(initialStatus: .notDetermined)
+    XCTAssertEqual(model.phase(latestLocation: nil, directory: directory), .awaitingPermission)
+
+    model.authorizationStatus = .authorizedWhenInUse
+    model.isAcquiringLocation = true
+    XCTAssertEqual(model.phase(latestLocation: nil, directory: directory), .locating)
+
+    if case .foundInDublin(let station, let dist) = model.phase(latestLocation: dublinLocation, directory: directory) {
+      XCTAssertEqual(station.shortCode, "STS")
+      XCTAssertLessThan(dist, 50)
+    } else {
+      XCTFail("Expected .foundInDublin for St. Stephen's Green coordinates")
+    }
+
+    XCTAssertEqual(model.phase(latestLocation: cupertinoLocation, directory: directory), .outsideDublin)
+
+    model.didTimeOutWaitingForLocation = true
+    model.isAcquiringLocation = false
+    XCTAssertEqual(model.phase(latestLocation: nil, directory: directory), .timedOut)
+
+    model.authorizationStatus = .denied
+    XCTAssertEqual(model.phase(latestLocation: nil, directory: directory), .denied)
+  }
+
+  func testTransientCLErrorLocationUnknownDetection() {
+    let transient = NSError(domain: kCLErrorDomain, code: CLError.Code.locationUnknown.rawValue)
+    let network = NSError(domain: kCLErrorDomain, code: CLError.Code.network.rawValue)
+    let denied = NSError(domain: kCLErrorDomain, code: CLError.Code.denied.rawValue)
+
+    XCTAssertTrue(LocationStatusModel.isTransientLocationUnknown(transient))
+    XCTAssertFalse(LocationStatusModel.isTransientLocationUnknown(network))
+    XCTAssertFalse(LocationStatusModel.isTransientLocationUnknown(denied))
+    XCTAssertFalse(LocationStatusModel.friendlyLocationUnavailableMessage.contains("kCLErrorDomain"))
+  }
+
+  func testOnboardingStateFreshInstallVsUpgrader() {
+    let suiteName = "test.onboarding.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+
+    // Fresh install -> should show pre-permission screen when auth is notDetermined
+    let fresh = OnboardingState(defaults: defaults)
+    XCTAssertFalse(fresh.hasCompletedOnboarding)
+    XCTAssertTrue(fresh.shouldShowLocationPrePrompt(authorizationStatus: .notDetermined))
+    XCTAssertFalse(fresh.shouldShowLocationPrePrompt(authorizationStatus: .authorizedWhenInUse))
+
+    // AppModel writing default AppMode *after* OnboardingState init must NOT skip onboarding
+    defaults.set(Data([0x01]), forKey: OnboardingState.legacyAppModeKey)
+    XCTAssertFalse(fresh.hasCompletedOnboarding)
+
+    // Marking completed persists
+    fresh.markCompleted()
+    XCTAssertTrue(fresh.hasCompletedOnboarding)
+    XCTAssertFalse(fresh.shouldShowLocationPrePrompt(authorizationStatus: .notDetermined))
+
+    // Existing upgrader with legacy AppMode already present *before* init skips onboarding
+    defaults.removeObject(forKey: OnboardingState.completedKey)
+    let upgrader = OnboardingState(defaults: defaults)
+    XCTAssertTrue(upgrader.hasCompletedOnboarding)
+  }
+
+  func testDublinAreaProximityAndPopularStations() {
+    let directory = TrainStations()
+    let dublin = CLLocation(latitude: 53.3467, longitude: -6.2918) // Heuston
+    let cupertino = CLLocation(latitude: 37.3346, longitude: -122.0090)
+
+    XCTAssertTrue(StationDistanceHelper.isWithinDublinArea(dublin, directory: directory))
+    XCTAssertFalse(StationDistanceHelper.isWithinDublinArea(cupertino, directory: directory))
+    XCTAssertFalse(StationDistanceHelper.isWithinDublinArea(nil, directory: directory))
+
+    let popular = StationDistanceHelper.popularStations(from: directory)
+    XCTAssertEqual(popular.map(\.shortCode), ["STS", "OGP", "HEU", "CON", "ABB"])
+  }
 }

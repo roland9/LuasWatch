@@ -13,11 +13,17 @@ import SwiftUI
   func makeTabView(_ appModel: AppModel, _ route: Route) -> some View {
     let feedStatus = LiveFeedStatus()
     feedStatus.lastUpdated = Date()
+    let locationStatus = LocationStatusModel(initialStatus: .authorizedWhenInUse)
+    let onboardingDefaults = UserDefaults(suiteName: "PreviewOnboardingCompleted") ?? .standard
+    onboardingDefaults.set(true, forKey: OnboardingState.completedKey)
+    let onboardingState = OnboardingState(defaults: onboardingDefaults)
     let recentStore = RecentStationsStore()
     let reminderManager = DepartureReminderManager()
 
     return LuasMainScreen(
       feedStatus: feedStatus,
+      locationStatus: locationStatus,
+      onboardingState: onboardingState,
       recentStore: recentStore,
       reminderManager: reminderManager,
       onRefresh: {},

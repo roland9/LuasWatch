@@ -12,36 +12,101 @@ extension Coordinator: LocationDelegate {
   func didFail(_ delegateError: LocationDelegateError) {
     logger.error("error \(delegateError)")
 
-    appModel.latestLocation = nil
-
     switch delegateError {
     case .locationServicesNotEnabled:
+      appModel.latestLocation = nil
       appModel.locationDenied = true
+      cancelLocationGraceTimer()
+      Task { @MainActor in
+        locationStatus.authorizationStatus = .denied
+        locationStatus.isAcquiringLocation = false
+        locationStatus.didTimeOutWaitingForLocation = false
+      }
       if appModel.appMode.needsLocation {
-        updateWithAnimation(to: .errorGettingLocation("Location Services are disabled. Enable them in Settings or choose a stop from the Map or Stations tab."))
+        updateWithAnimation(
+          to: .errorGettingLocation(
+            "Location Services are disabled. Enable them in Settings or choose a stop from the Map or Stations tab."
+          )
+        )
       }
 
     case .locationAccessDenied:
+      appModel.latestLocation = nil
       appModel.locationDenied = true
+      cancelLocationGraceTimer()
+      Task { @MainActor in
+        locationStatus.authorizationStatus = .denied
+        locationStatus.isAcquiringLocation = false
+        locationStatus.didTimeOutWaitingForLocation = false
+      }
       if appModel.appMode.needsLocation {
-        updateWithAnimation(to: .errorGettingLocation("Location access is off. Allow Location in Settings for nearest stops, or pick any station from the Map or Stations tab."))
+        updateWithAnimation(
+          to: .errorGettingLocation(
+            "Location access is off. Allow Location in Settings for nearest stops, or pick any station from the Map or Stations tab."
+          )
+        )
       }
 
     case .locationManagerError(let error):
+      if LocationStatusModel.isTransientLocationUnknown(error) {
+        // Per CoreLocation docs, CLError.locationUnknown (kCLErrorDomain error 0) is transient
+        // while GPS warms up. Keep acquiring quietly within the grace window instead of flashing
+        // a raw system error.
+        logger.info("Ignoring transient CLError.locationUnknown while waiting for GPS fix")
+        Task { @MainActor in
+          if !locationStatus.didTimeOutWaitingForLocation {
+            locationStatus.isAcquiringLocation = true
+            startLocationGraceTimerIfNeeded()
+          }
+        }
+        if appModel.appMode.needsLocation && appModel.appState == .idle {
+          updateWithAnimation(to: .gettingLocation)
+        }
+        return
+      }
+
+      appModel.latestLocation = nil
+      cancelLocationGraceTimer()
+      Task { @MainActor in
+        locationStatus.isAcquiringLocation = false
+        locationStatus.didTimeOutWaitingForLocation = true
+      }
       if appModel.appMode.needsLocation {
-        updateWithAnimation(to: .errorGettingLocation(error.localizedDescription))
+        updateWithAnimation(
+          to: .errorGettingLocation(LocationStatusModel.friendlyLocationUnavailableMessage)
+        )
       }
     }
   }
 
   func didEnableLocation() {
     appModel.locationDenied = false
+    Task { @MainActor in
+      locationStatus.authorizationStatus = .authorizedWhenInUse
+      locationStatus.didTimeOutWaitingForLocation = false
+      locationStatus.isAcquiringLocation = true
+      startLocationGraceTimerIfNeeded()
+    }
+    if appModel.appMode.needsLocation && appModel.appState == .idle {
+      updateWithAnimation(to: .gettingLocation)
+    }
     location.start()
   }
 
   func didGetLocation(_ location: CLLocation) {
     appModel.locationDenied = false
     appModel.latestLocation = location
+    cancelLocationGraceTimer()
+    Task { @MainActor in
+      let currentAuth = CLLocationManager().authorizationStatus
+      if currentAuth != .notDetermined {
+        locationStatus.authorizationStatus = currentAuth
+      } else {
+        locationStatus.authorizationStatus = .authorizedWhenInUse
+      }
+      locationStatus.isAcquiringLocation = false
+      locationStatus.didTimeOutWaitingForLocation = false
+    }
 
     let allStations = TrainStations()
 
@@ -55,7 +120,7 @@ extension Coordinator: LocationDelegate {
 
     if let closestStation = allStations.closestStation(from: location) {
       // Check if user is reasonably close to Dublin (< 50 km)
-      if closestStation.location.distance(from: location) > 50_000 {
+      if closestStation.location.distance(from: location) > StationDistanceHelper.dublinAreaRadiusMeters {
         updateWithAnimation(to: .errorGettingStationTooFarAway(LuasStrings.tooFarAway))
         return
       }

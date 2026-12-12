@@ -36,7 +36,7 @@ struct MapStationPreviewCard: View {
             Text(station.shortCode)
               .font(.system(size: 10, weight: .bold, design: .monospaced))
               .foregroundStyle(.secondary)
-            if let userLocation {
+            if let userLocation, StationDistanceHelper.isWithinDublinArea(userLocation) {
               Text("· \(StationDistanceHelper.formattedDistance(from: userLocation, to: station))")
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -134,24 +134,26 @@ struct MapStationPreviewCard: View {
         }
         .buttonStyle(.plain)
 
-        Button {
-          StationDistanceHelper.openWalkingDirections(to: station)
-        } label: {
-          Image(systemName: "figure.walk")
-            .font(.subheadline.weight(.bold))
-            .foregroundStyle(.white)
-            .frame(width: 44, height: 42)
-            .background(
-              RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(LEDTheme.cardSurfaceElevated)
-                .overlay(
-                  RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(LEDTheme.cardStroke, lineWidth: 1)
-                )
-            )
+        if StationDistanceHelper.isWithinDublinArea(userLocation) {
+          Button {
+            StationDistanceHelper.openWalkingDirections(to: station)
+          } label: {
+            Image(systemName: "figure.walk")
+              .font(.subheadline.weight(.bold))
+              .foregroundStyle(.white)
+              .frame(width: 44, height: 42)
+              .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                  .fill(LEDTheme.cardSurfaceElevated)
+                  .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                      .strokeBorder(LEDTheme.cardStroke, lineWidth: 1)
+                  )
+              )
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("Walking directions in Apple Maps")
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Walking directions in Apple Maps")
       }
     }
     .padding(14)

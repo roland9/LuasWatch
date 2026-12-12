@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FFAB96B7FE1242B713FEBCAB /* LocationStatusModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFAF0C509946C829812A5C60 /* LocationStatusModel.swift */; };
+		FF8964876C8602A49B3D4C22 /* OnboardingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFCE0AD67F098AD2D4B69A8D /* OnboardingState.swift */; };
+		FF7F3033409F2B0A628FE721 /* OnboardingStationsHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE6C6508BDFFBBA43AFE349 /* OnboardingStationsHeaderView.swift */; };
+		FFD50A82107FF9BD9B7B1C95 /* LocationPermissionOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF20683503BC0C3A11B711E5 /* LocationPermissionOnboardingView.swift */; };
 		EE3745F2A5A82585A02944DF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = EE86F86B390F0DD04E3DD3AD /* LaunchScreen.storyboard */; };
 		AB0A86CC2B460C74002E7E31 /* AllStationsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0A86CB2B460C74002E7E31 /* AllStationsListView.swift */; };
 		AB0A86CE2B461767002E7E31 /* Collection+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0A86CD2B461767002E7E31 /* Collection+Extensions.swift */; };
@@ -205,6 +209,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		FFAF0C509946C829812A5C60 /* LocationStatusModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationStatusModel.swift; sourceTree = "<group>"; };
+		FFCE0AD67F098AD2D4B69A8D /* OnboardingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingState.swift; sourceTree = "<group>"; };
+		FFE6C6508BDFFBBA43AFE349 /* OnboardingStationsHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingStationsHeaderView.swift; sourceTree = "<group>"; };
+		FF20683503BC0C3A11B711E5 /* LocationPermissionOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPermissionOnboardingView.swift; sourceTree = "<group>"; };
 		EE86F86B390F0DD04E3DD3AD /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		AB0A86CB2B460C74002E7E31 /* AllStationsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllStationsListView.swift; sourceTree = "<group>"; };
 		AB0A86CD2B461767002E7E31 /* Collection+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Collection+Extensions.swift"; sourceTree = "<group>"; };
@@ -377,6 +385,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		FF363B5EB89ADD2C6B2628F2 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				FF20683503BC0C3A11B711E5 /* LocationPermissionOnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
 		AB0BD3612AE7062300EB51AF /* LuasWatchiOS */ = {
 			isa = PBXGroup;
 			children = (
@@ -433,6 +449,7 @@
 				CC2693527E748B46ACCC85F3 /* Map */,
 				CC648F1A2F28CE683ED5E774 /* Stations */,
 				AB3095C62D23186C00955598 /* Collection+Extensions.swift */,
+				FF363B5EB89ADD2C6B2628F2 /* Onboarding */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -489,6 +506,8 @@
 				AB3095F52D2318E200955598 /* StationDirection.swift */,
 				CCD79B13FE378CEF7E381BDC /* CloudKitModelContainer.swift */,
 				CC7D3B9CADE50E026AB4A80F /* RecentStationsStore.swift */,
+				FFCE0AD67F098AD2D4B69A8D /* OnboardingState.swift */,
+				FFAF0C509946C829812A5C60 /* LocationStatusModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -690,6 +709,7 @@
 			isa = PBXGroup;
 			children = (
 				CC33B3E862758FCB9CC65BFE /* StationsDirectoryScreen.swift */,
+				FFE6C6508BDFFBBA43AFE349 /* OnboardingStationsHeaderView.swift */,
 			);
 			path = Stations;
 			sourceTree = "<group>";
@@ -1035,6 +1055,10 @@
 				AB3095F02D2318A400955598 /* Previews.swift in Sources */,
 				AB3095F12D2318A400955598 /* PreviewsLoadingStates.swift in Sources */,
 				AB3095F22D2318A400955598 /* PreviewsStationView_EdgeCases.swift in Sources */,
+				FFAB96B7FE1242B713FEBCAB /* LocationStatusModel.swift in Sources */,
+				FF8964876C8602A49B3D4C22 /* OnboardingState.swift in Sources */,
+				FF7F3033409F2B0A628FE721 /* OnboardingStationsHeaderView.swift in Sources */,
+				FFD50A82107FF9BD9B7B1C95 /* LocationPermissionOnboardingView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

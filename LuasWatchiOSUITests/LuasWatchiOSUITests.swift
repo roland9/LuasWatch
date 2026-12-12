@@ -16,6 +16,36 @@ final class LuasWatchiOSUITests: XCTestCase {
     let app = XCUIApplication()
     app.launch()
 
+    // 0. If first-launch pre-permission onboarding appears, tap Continue and allow location if prompted
+    let continueButton = app.buttons["OnboardingContinueButton"]
+    if continueButton.waitForExistence(timeout: 3) {
+      attachScreenshot(name: "00_Onboarding_PrePermission", app: app)
+      continueButton.tap()
+
+      let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+      let allowButton = springboard.buttons["Allow While Using App"]
+      if allowButton.waitForExistence(timeout: 4) {
+        allowButton.tap()
+      }
+      sleep(2)
+    }
+
+    // 0b. If Stations onboarding screen is active, complete it by picking Closest Stop or Featured Stop
+    if app.navigationBars["Choose Your Stop"].waitForExistence(timeout: 4) {
+      sleep(2)
+      attachScreenshot(name: "00b_Onboarding_Stations", app: app)
+      let startClosest = app.buttons["OnboardingStartClosestButton"]
+      let featuredStop = app.buttons["OnboardingFeaturedStopButton"]
+      if startClosest.waitForExistence(timeout: 4) {
+        startClosest.tap()
+      } else if featuredStop.waitForExistence(timeout: 2) {
+        featuredStop.tap()
+      } else {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Stephen'")).firstMatch.tap()
+      }
+      sleep(2)
+    }
+
     // 1. Live Tab should load
     XCTAssertTrue(app.navigationBars["Live Departures"].waitForExistence(timeout: 8))
 
