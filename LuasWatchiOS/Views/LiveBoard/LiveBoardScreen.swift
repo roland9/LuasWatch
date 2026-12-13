@@ -85,86 +85,105 @@ struct LiveBoardScreen: View {
     StationDistanceHelper.popularStations(from: directory)
   }
 
+  private static let scrollTopID = "liveBoardTop"
+
   var body: some View {
     NavigationStack {
-      ScrollView {
-        VStack(alignment: .leading, spacing: 16) {
-          if !favouriteStations.isEmpty {
-            topQuickSwitchRail
-          }
+      ScrollViewReader { scrollProxy in
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            Color.clear
+              .frame(height: 0)
+              .id(Self.scrollTopID)
 
-          VStack(alignment: .leading, spacing: 18) {
-            if let station = activeStation {
-              stationHeader(for: station)
-            }
-
-            LEDDepartureBoardView(
-              appState: appModel.appState,
-              direction: direction,
-              lastUpdated: feedStatus.lastUpdated,
-              walkMinutes: walkMinutes,
-              activeReminder: reminderManager.activeReminder,
-              onTapTrain: { station, train, dueMins in
-                hapticCount += 1
-                reminderDraft = ReminderDraft(
-                  station: station,
-                  train: train,
-                  dueMinutes: dueMins,
-                  walkMinutes: walkMinutes
-                )
-              },
-              onRetry: {
-                hapticCount += 1
-                Task { await onRefresh() }
-              },
-              onOpenStations: onOpenStations,
-              onOpenMap: onOpenMap,
-              onGrantLocation: {
-                appModel.appState = .gettingLocation
+            VStack(alignment: .leading, spacing: 16) {
+              if !favouriteStations.isEmpty {
+                topQuickSwitchRail
               }
-            )
 
-            if let reminder = reminderManager.activeReminder, reminder.fireDate > Date() {
-              activeReminderBanner(reminder)
+              VStack(alignment: .leading, spacing: 18) {
+                if let station = activeStation {
+                  stationHeader(for: station)
+                }
+
+                LEDDepartureBoardView(
+                  appState: appModel.appState,
+                  direction: direction,
+                  lastUpdated: feedStatus.lastUpdated,
+                  walkMinutes: walkMinutes,
+                  activeReminder: reminderManager.activeReminder,
+                  onTapTrain: { station, train, dueMins in
+                    hapticCount += 1
+                    reminderDraft = ReminderDraft(
+                      station: station,
+                      train: train,
+                      dueMinutes: dueMins,
+                      walkMinutes: walkMinutes
+                    )
+                  },
+                  onRetry: {
+                    hapticCount += 1
+                    Task { await onRefresh() }
+                  },
+                  onOpenStations: onOpenStations,
+                  onOpenMap: onOpenMap,
+                  onGrantLocation: {
+                    appModel.appState = .gettingLocation
+                  }
+                )
+
+                if let reminder = reminderManager.activeReminder, reminder.fireDate > Date() {
+                  activeReminderBanner(reminder)
+                }
+
+                if let station = activeStation {
+                  directionControl(for: station)
+                }
+
+                nearbyQuickSection(scrollProxy: scrollProxy)
+              }
+              .padding(.horizontal, 16)
             }
-
-            if let station = activeStation {
-              directionControl(for: station)
-            }
-
-            nearbyQuickSection
+            .padding(.top, 8)
+            .padding(.bottom, 28)
+            .animation(Self.directionTransitionAnimation, value: direction)
           }
-          .padding(.horizontal, 16)
         }
-        .padding(.top, 8)
-        .padding(.bottom, 28)
-        .animation(Self.directionTransitionAnimation, value: direction)
+        .background(LEDTheme.appBackground.ignoresSafeArea())
+        .refreshable {
+          hapticCount += 1
+          await onRefresh()
+        }
+        .navigationTitle("Live Departures")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(LEDTheme.appBackground, for: .navigationBar)
+        .toolbarTitleMenu {
+          stationSwitcherMenuContent
+        }
+        .onAppear {
+          syncStationControls()
+          reminderManager.pruneExpired()
+        }
+        .onChange(of: activeStation?.shortCode) { oldCode, newCode in
+          syncStationControls()
+          if let oldCode, let newCode, oldCode != newCode {
+            scrollToTop(using: scrollProxy)
+          }
+        }
+        .onChange(of: favouriteRecords.count) { _, _ in
+          syncStationControls()
+        }
+        .sheet(item: $reminderDraft) { draft in
+          LeaveNowReminderSheet(draft: draft, reminderManager: reminderManager)
+        }
+        .sensoryFeedback(.selection, trigger: hapticCount)
       }
-      .background(LEDTheme.appBackground.ignoresSafeArea())
-      .refreshable {
-        hapticCount += 1
-        await onRefresh()
-      }
-      .navigationTitle("Live Departures")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbarBackground(LEDTheme.appBackground, for: .navigationBar)
-      .toolbarTitleMenu {
-        stationSwitcherMenuContent
-      }
-      .onAppear {
-        syncStationControls()
-        reminderManager.pruneExpired()
-      }
-      .onChange(of: activeStation?.shortCode) { _, _ in
-        syncStationControls()
-      }
-      .onChange(of: favouriteRecords.count) { _, _ in
-        syncStationControls()
-      }
-      .sheet(item: $reminderDraft) { draft in
-        LeaveNowReminderSheet(draft: draft, reminderManager: reminderManager)
-      }
-      .sensoryFeedback(.selection, trigger: hapticCount)
+    }
+  }
+
+  private func scrollToTop(using scrollProxy: ScrollViewProxy) {
+    withAnimation(.easeInOut(duration: 0.3)) {
+      scrollProxy.scrollTo(Self.scrollTopID, anchor: .top)
     }
   }
 
@@ -531,7 +550,7 @@ struct LiveBoardScreen: View {
 
   // MARK: - Quick Switch: Nearby & Interchange
 
-  private var nearbyQuickSection: some View {
+  private func nearbyQuickSection(scrollProxy: ScrollViewProxy) -> some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
         Text(isOutsideDublin ? "POPULAR DUBLIN STOPS" : "NEARBY STOPS")
@@ -545,6 +564,7 @@ struct LiveBoardScreen: View {
           Button {
             hapticCount += 1
             onSelectMode(.closestOtherLine)
+            scrollToTop(using: scrollProxy)
           } label: {
             Label("Other Line", systemImage: "arrow.left.arrow.right")
               .font(.caption.weight(.semibold))
@@ -565,9 +585,19 @@ struct LiveBoardScreen: View {
       }
 
       if isInDublinArea, let userLocation = appModel.latestLocation, !nearbyStations.isEmpty {
-        quickStationListCard(stations: nearbyStations, userLocation: userLocation, modeBuilder: { .nearby($0) })
+        quickStationListCard(
+          stations: nearbyStations,
+          userLocation: userLocation,
+          modeBuilder: { .nearby($0) },
+          onDidSelect: { scrollToTop(using: scrollProxy) }
+        )
       } else if isOutsideDublin {
-        quickStationListCard(stations: popularStations, userLocation: nil, modeBuilder: { .specific($0) })
+        quickStationListCard(
+          stations: popularStations,
+          userLocation: nil,
+          modeBuilder: { .specific($0) },
+          onDidSelect: { scrollToTop(using: scrollProxy) }
+        )
       } else if locationStatus.isAcquiringLocation {
         HStack(spacing: 12) {
           ProgressView()
@@ -637,7 +667,8 @@ struct LiveBoardScreen: View {
   private func quickStationListCard(
     stations: [TrainStation],
     userLocation: CLLocation?,
-    modeBuilder: @escaping (TrainStation) -> AppMode
+    modeBuilder: @escaping (TrainStation) -> AppMode,
+    onDidSelect: @escaping () -> Void
   ) -> some View {
     VStack(spacing: 0) {
       ForEach(Array(stations.enumerated()), id: \.element.id) { index, station in
@@ -645,6 +676,7 @@ struct LiveBoardScreen: View {
         Button {
           hapticCount += 1
           onSelectStation(station, modeBuilder(station))
+          onDidSelect()
         } label: {
           HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 2)
