@@ -55,8 +55,13 @@ struct StationsDirectoryScreen: View {
     Set(favouriteRecords.map(\.shortCode))
   }
 
+  private var uniqueFavouriteRecords: [FavouriteStation] {
+    var seen = Set<String>()
+    return favouriteRecords.filter { seen.insert($0.shortCode).inserted }
+  }
+
   private var favouriteStations: [TrainStation] {
-    favouriteRecords.compactMap { directory.station(shortCode: $0.shortCode) }
+    uniqueFavouriteRecords.compactMap { directory.station(shortCode: $0.shortCode) }
   }
 
   private var recentStations: [TrainStation] {
@@ -266,15 +271,15 @@ struct StationsDirectoryScreen: View {
 
   private var favouritesSection: some View {
     Section {
-      ForEach(favouriteRecords) { record in
+      ForEach(uniqueFavouriteRecords) { record in
         if let station = directory.station(shortCode: record.shortCode) {
           stationRow(station, mode: .favourite(station))
         }
       }
       .onDelete { indexSet in
         for index in indexSet {
-          if let record = favouriteRecords[safe: index] {
-            modelContext.delete(record)
+          if let record = uniqueFavouriteRecords[safe: index] {
+            modelContext.deleteAllFavouriteStations(shortCode: record.shortCode)
           }
         }
       }

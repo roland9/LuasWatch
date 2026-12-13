@@ -3,6 +3,7 @@
 //  LuasWatchiOS
 //
 
+import CoreData
 import LuasAPI
 import LuasApp
 import OSLog
@@ -67,6 +68,13 @@ struct LuasWatchiOSApp: App {
           mainCoordinator.retryLocation()
         }
       )
+      .onReceive(
+        NotificationCenter.default
+          .publisher(for: .NSPersistentStoreRemoteChange)
+          .receive(on: RunLoop.main)
+      ) { _ in
+        sharedModelContainer.mainContext.deduplicateSyncedRecords()
+      }
     }
     .environmentObject(appModel)
     .modelContainer(sharedModelContainer)
@@ -78,6 +86,7 @@ struct LuasWatchiOSApp: App {
 
       case .active:
         logger.info("App became active -> fireAndScheduleTimer")
+        sharedModelContainer.mainContext.deduplicateSyncedRecords()
         reminderManager.pruneExpired()
         mainCoordinator.fireAndScheduleTimer()
 

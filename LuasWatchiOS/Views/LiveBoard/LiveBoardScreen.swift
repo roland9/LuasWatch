@@ -73,7 +73,11 @@ struct LiveBoardScreen: View {
   }
 
   private var favouriteStations: [TrainStation] {
-    favouriteRecords.compactMap { directory.station(shortCode: $0.shortCode) }
+    var seen = Set<String>()
+    return favouriteRecords.compactMap { record in
+      guard seen.insert(record.shortCode).inserted else { return nil }
+      return directory.station(shortCode: record.shortCode)
+    }
   }
 
   private var nearbyStations: [TrainStation] {

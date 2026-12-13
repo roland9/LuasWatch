@@ -3,6 +3,7 @@
 //  Copyright © 2023 mApps.ie. All rights reserved.
 //
 
+import CoreData
 import LuasAPI
 import LuasApp
 import OSLog
@@ -64,6 +65,13 @@ struct LuasWatch_Watch_App: App {
 
     WindowGroup {
       LuasMainScreen()
+        .onReceive(
+          NotificationCenter.default
+            .publisher(for: .NSPersistentStoreRemoteChange)
+            .receive(on: RunLoop.main)
+        ) { _ in
+          sharedModelContainer.mainContext.deduplicateSyncedRecords()
+        }
     }
     .environmentObject(appModel)
     .modelContainer(sharedModelContainer)
@@ -76,6 +84,7 @@ struct LuasWatch_Watch_App: App {
 
       case .active:
         logger.info("App became active -> fireAndScheduleTimer")
+        sharedModelContainer.mainContext.deduplicateSyncedRecords()
 
         #if DEBUG
           if appModel.mockMode == true {

@@ -5,6 +5,7 @@
 
 import CoreLocation
 import LuasAPI
+import SwiftData
 import XCTest
 
 @testable import LuasWatchiOS
@@ -257,5 +258,63 @@ final class LuasWatchiOSTests: XCTestCase {
 
     XCTAssertFalse(stale.isQuiteRecent())
     XCTAssertFalse(stale.isFreshForWalkingHints(now: now))
+  }
+
+  // MARK: - SwiftData CloudKit Deduplication Tests
+
+  @MainActor
+  func testDeduplicateFavouritesAndToggleDeletesAllDuplicates() throws {
+    let schema = Schema([FavouriteStation.self, StationDirection.self])
+    let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+    let container = try ModelContainer(for: schema, configurations: [config])
+    let context = ModelContext(container)
+
+    let earliest = FavouriteStation(shortCode: "CAB")
+    earliest.dateAdded = Date(timeIntervalSince1970: 1_000)
+    let dup1 = FavouriteStation(shortCode: "CAB")
+    dup1.dateAdded = Date(timeIntervalSince1970: 2_000)
+    let dup2 = FavouriteStation(shortCode: "CAB")
+    dup2.dateAdded = Date(timeIntervalSince1970: 3_000)
+    let other = FavouriteStation(shortCode: "STS")
+    other.dateAdded = Date(timeIntervalSince1970: 1_500)
+
+    context.insert(earliest)
+    context.insert(dup1)
+    context.insert(dup2)
+    context.insert(other)
+    try context.save()
+
+    let removed = context.deduplicateFavourites()
+    XCTAssertEqual(removed, 2)
+
+    let cabRecords = context.favouriteStations(shortCode: "CAB")
+    XCTAssertEqual(cabRecords.count, 1)
+    XCTAssertEqual(cabRecords.first?.dateAdded, Date(timeIntervalSince1970: 1_000))
+    XCTAssertTrue(context.doesFavouriteStationExist(shortCode: "STS"))
+
+    // Insert another duplicate and verify toggle deletes ALL matching rows at once
+    context.insert(FavouriteStation(shortCode: "CAB"))
+    try context.save()
+    XCTAssertEqual(context.favouriteStations(shortCode: "CAB").count, 2)
+
+    context.toggleFavouriteStation(shortCode: "CAB")
+    XCTAssertEqual(context.favouriteStations(shortCode: "CAB").count, 0)
+    XCTAssertFalse(context.doesFavouriteStationExist(shortCode: "CAB"))
+  }
+
+  @MainActor
+  func testDeduplicateDirectionsRemovesExtras() throws {
+    let schema = Schema([FavouriteStation.self, StationDirection.self])
+    let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+    let container = try ModelContainer(for: schema, configurations: [config])
+    let context = ModelContext(container)
+
+    context.insert(StationDirection(shortCode: "CAB", direction: .inbound))
+    context.insert(StationDirection(shortCode: "CAB", direction: .outbound))
+    try context.save()
+
+    let removed = context.deduplicateDirections()
+    XCTAssertEqual(removed, 1)
+    XCTAssertEqual(try context.direction(for: "CAB").count, 1)
   }
 }
