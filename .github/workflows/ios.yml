@@ -45,7 +45,7 @@ jobs:
       - name: Test LuasApp Swift Package
         run: swift test --package-path LuasApp --no-parallel
 
-      - name: Test LuasWatchiOS
+      - name: Test LuasWatchiOS (Unit & Core UI Tests)
         run: |
           IOS_SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
           import json, re, sys
@@ -62,17 +62,37 @@ jobs:
           sys.exit(1)
           ')
           echo "Selected iOS Simulator UDID: $IOS_SIM_ID"
+          xcrun simctl boot "$IOS_SIM_ID" || true
+          xcrun simctl bootstatus "$IOS_SIM_ID" -b
+          xcrun simctl location "$IOS_SIM_ID" set 53.3391,-6.2611
           xcodebuild test \
             -project LuasWatch.xcodeproj \
             -scheme LuasWatchiOS \
             -destination "platform=iOS Simulator,id=$IOS_SIM_ID" \
             -parallel-testing-enabled NO \
-            -only-testing:LuasWatchiOSTests
+            -only-testing:LuasWatchiOSTests \
+            -only-testing:LuasWatchiOSUITests/LuasWatchiOSUITests/testCoreNavigationAndScreens
 
-      - name: Build LuasWatch Watch App
+      - name: Test LuasWatch Watch App
         run: |
-          xcodebuild build \
+          WATCH_SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          data = json.load(sys.stdin)["devices"]
+          def runtime_key(name):
+              m = re.search(r"SimRuntime\.watchOS-(\d+(?:-\d+)*)", name)
+              return tuple(int(x) for x in m.group(1).split("-")) if m else ()
+          runtimes = sorted((r for r in data if "SimRuntime.watchOS-" in r), key=runtime_key, reverse=True)
+          for r in runtimes:
+              for d in data[r]:
+                  if d.get("isAvailable") and "Apple Watch" in d.get("name", ""):
+                      print(d["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          ')
+          echo "Selected watchOS Simulator UDID: $WATCH_SIM_ID"
+          xcodebuild test \
             -project LuasWatch.xcodeproj \
             -scheme "LuasWatch Watch App" \
-            -destination "generic/platform=watchOS Simulator" \
-            CODE_SIGNING_ALLOWED=NO
+            -destination "platform=watchOS Simulator,id=$WATCH_SIM_ID" \
+            -parallel-testing-enabled NO \
+            -only-testing:"LuasWatch Watch AppTests"
