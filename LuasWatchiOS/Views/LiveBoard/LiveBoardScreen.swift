@@ -171,48 +171,24 @@ struct LiveBoardScreen: View {
   // MARK: - Station Header & Action Pills
 
   private func stationHeader(for station: TrainStation) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
-      HStack(alignment: .top, spacing: 10) {
-        VStack(alignment: .leading, spacing: 6) {
-          HStack(spacing: 8) {
-            LineBadge(route: station.route)
-            modeBadge
-          }
-
-          Text(station.name)
-            .font(.system(size: 28, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
-            .lineLimit(2)
-            .minimumScaleFactor(0.8)
-
-          if let loc = freshDublinLocation {
-            let dist = StationDistanceHelper.formattedDistance(from: loc, to: station)
-            HStack(spacing: 6) {
-              Image(systemName: "figure.walk")
-                .font(.caption.weight(.semibold))
-              if let walk = walkMinutes {
-                Text("\(dist) · ~\(walk) min walk")
-              } else {
-                Text(dist)
-              }
-            }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-          }
-        }
+    VStack(alignment: .leading, spacing: 6) {
+      // Top metadata row: Line + Mode badges on left, compact Favourite button on right
+      // so the station title below gets the full screen width even for long stop names.
+      HStack(alignment: .center, spacing: 8) {
+        LineBadge(route: station.route)
+        modeBadge
 
         Spacer(minLength: 8)
 
-        // Favourite toggle button
         Button {
           hapticCount += 1
           modelContext.toggleFavouriteStation(shortCode: station.shortCode)
           isFavourite.toggle()
         } label: {
           Image(systemName: isFavourite ? "heart.fill" : "heart")
-            .font(.system(size: 18, weight: .semibold))
+            .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(isFavourite ? LEDTheme.ledAmber : .white.opacity(0.75))
-            .frame(width: 42, height: 42)
+            .frame(width: 34, height: 34)
             .background(
               Circle()
                 .fill(LEDTheme.cardSurface)
@@ -223,33 +199,80 @@ struct LiveBoardScreen: View {
                   )
                 )
             )
+            .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isFavourite ? "Remove from favourites" : "Add to favourites")
       }
 
-      // Quick station actions (Map, Walk Directions when in Dublin, Switch to Closest)
-      HStack(spacing: 8) {
-        actionChip(title: "On Map", systemImage: "map") {
+      // Full-width station title (fits even 19-char stops like "Leopardstown Valley" cleanly)
+      Text(station.name)
+        .font(.system(size: 26, weight: .bold, design: .rounded))
+        .foregroundStyle(.white)
+        .lineLimit(2)
+        .minimumScaleFactor(0.78)
+        .fixedSize(horizontal: false, vertical: true)
+
+      // Compact inline row: walking distance on the left, On Map & Walk chips on the right.
+      // Automatically wraps cleanly on narrow screens or large Dynamic Type sizes.
+      if let loc = freshDublinLocation {
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .center, spacing: 8) {
+            walkingDistanceLabel(from: loc, to: station)
+              .lineLimit(1)
+            Spacer(minLength: 6)
+            stationActionChips(for: station)
+          }
+
+          VStack(alignment: .leading, spacing: 6) {
+            walkingDistanceLabel(from: loc, to: station)
+            stationActionChips(for: station)
+          }
+        }
+      } else {
+        stationActionChips(for: station)
+      }
+    }
+  }
+
+  private func walkingDistanceLabel(from loc: CLLocation, to station: TrainStation) -> some View {
+    let dist = StationDistanceHelper.formattedDistance(from: loc, to: station)
+    return HStack(spacing: 5) {
+      Image(systemName: "figure.walk")
+        .font(.caption.weight(.semibold))
+      if let walk = walkMinutes {
+        Text("\(dist) · ~\(walk) min")
+      } else {
+        Text(dist)
+      }
+    }
+    .font(.subheadline)
+    .foregroundStyle(.secondary)
+    .fixedSize(horizontal: true, vertical: false)
+  }
+
+  private func stationActionChips(for station: TrainStation) -> some View {
+    HStack(spacing: 6) {
+      actionChip(title: "On Map", systemImage: "map") {
+        hapticCount += 1
+        onShowOnMap(station)
+      }
+
+      if isInDublinArea {
+        actionChip(title: "Walk", systemImage: "arrow.triangle.turn.up.right.diamond") {
           hapticCount += 1
-          onShowOnMap(station)
+          StationDistanceHelper.openWalkingDirections(to: station)
         }
+      }
 
-        if isInDublinArea {
-          actionChip(title: "Walk", systemImage: "arrow.triangle.turn.up.right.diamond") {
-            hapticCount += 1
-            StationDistanceHelper.openWalkingDirections(to: station)
-          }
-        }
-
-        if favouriteStations.isEmpty && appModel.appMode != .closest && canUseNearestShortcuts {
-          actionChip(title: "Nearest", systemImage: "location.fill") {
-            hapticCount += 1
-            onSelectMode(.closest)
-          }
+      if favouriteStations.isEmpty && appModel.appMode != .closest && canUseNearestShortcuts {
+        actionChip(title: "Nearest", systemImage: "location.fill") {
+          hapticCount += 1
+          onSelectMode(.closest)
         }
       }
     }
+    .fixedSize(horizontal: true, vertical: false)
   }
 
   private var modeBadge: some View {
@@ -279,10 +302,10 @@ struct LiveBoardScreen: View {
   private func actionChip(title: String, systemImage: String, action: @escaping () -> Void) -> some View {
     Button(action: action) {
       Label(title, systemImage: systemImage)
-        .font(.system(size: 12, weight: .semibold))
+        .font(.system(size: 11.5, weight: .semibold))
         .foregroundStyle(.white.opacity(0.88))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5.5)
         .background(
           Capsule()
             .fill(LEDTheme.cardSurface)
