@@ -21,6 +21,9 @@ final class LuasWatchiOSTests: XCTestCase {
 
     XCTAssertFalse(redSegments.isEmpty, "Expected Red Line track segments")
     XCTAssertFalse(greenSegments.isEmpty, "Expected Green Line track segments")
+    XCTAssertEqual(greenSegments.filter { $0.isOneWay }.count, 2, "Expected 2 Green Line one-way loop segments")
+    XCTAssertEqual(greenSegments.filter { !$0.isOneWay }.count, 2, "Expected 2 Green Line two-way segments")
+    XCTAssertTrue(redSegments.allSatisfy { !$0.isOneWay }, "All Red Line segments are two-way")
 
     // Verify all coordinates fall within Greater Dublin bounding box
     for segment in segments {
@@ -48,6 +51,26 @@ final class LuasWatchiOSTests: XCTestCase {
         }
       }
       XCTAssertLessThan(minDist, 25, "Station \(station.name) should lie within 25m of its route polyline (dist=\(minDist)m)")
+    }
+
+    // Verify snapped map pin coordinates sit dead-center (< 0.5m) on the smoothed route track
+    let snapped = LuasRouteGeometry.snappedStationCoordinates(for: allStations, segments: segments)
+    XCTAssertEqual(snapped.count, 67)
+    for station in allStations {
+      let pinCoord = try! XCTUnwrap(snapped[station.shortCode])
+      let matchingSegments = segments.filter { $0.route == station.route }
+      var minDist = Double.greatestFiniteMagnitude
+      for seg in matchingSegments {
+        for i in 0 ..< (seg.coordinates.count - 1) {
+          let d = perpendicularDistanceMeters(
+            point: pinCoord,
+            segmentStart: seg.coordinates[i],
+            segmentEnd: seg.coordinates[i + 1]
+          )
+          if d < minDist { minDist = d }
+        }
+      }
+      XCTAssertLessThan(minDist, 0.5, "Snapped pin for \(station.name) should sit directly on its track (dist=\(minDist)m)")
     }
   }
 

@@ -34,7 +34,28 @@ struct StationMapScreen: View {
   private static let dublinSpan = MKCoordinateSpan(latitudeDelta: 0.17, longitudeDelta: 0.34)
 
   private let directory = TrainStations()
-  private let trackSegments = LuasRouteGeometry.loadSegments()
+  private let trackSegments: [LuasTrackSegment]
+  private let snappedCoordinates: [String: CLLocationCoordinate2D]
+
+  init(
+    focusedStation: Binding<TrainStation?>,
+    fetchPreview: @escaping (TrainStation) async throws -> TrainsByDirection,
+    onOpenBoard: @escaping (TrainStation) -> Void
+  ) {
+    self._focusedStation = focusedStation
+    self.fetchPreview = fetchPreview
+    self.onOpenBoard = onOpenBoard
+    let loadedSegments = LuasRouteGeometry.loadSegments()
+    self.trackSegments = loadedSegments
+    self.snappedCoordinates = LuasRouteGeometry.snappedStationCoordinates(
+      for: TrainStations().allStations,
+      segments: loadedSegments
+    )
+  }
+
+  private func mapCoordinate(for station: TrainStation) -> CLLocationCoordinate2D {
+    snappedCoordinates[station.shortCode] ?? station.location.coordinate
+  }
 
   @State private var lineFilter: LineFilter = .all
   @State private var selectedShortCode: String?
@@ -75,14 +96,41 @@ struct StationMapScreen: View {
         Map(position: $cameraPosition, selection: $selectedShortCode) {
           UserAnnotation()
 
-          // Real-world Dublin Luas track geometry (dark casing underneath colored line stroke)
+          // Real-world Dublin Luas track geometry layered across all segments so Y-junctions
+          // merge seamlessly:
+          // 1. Dark outer casings
           ForEach(visibleSegments) { segment in
             MapPolyline(coordinates: segment.coordinates)
-              .stroke(Color.black.opacity(0.80), style: StrokeStyle(lineWidth: 7.5, lineCap: .round, lineJoin: .round))
+              .stroke(
+                Color.black.opacity(0.84),
+                style: StrokeStyle(
+                  lineWidth: segment.isOneWay ? 5.4 : 8.4,
+                  lineCap: .round,
+                  lineJoin: .round
+                )
+              )
+          }
+
+          // 2. Colored route fills
+          ForEach(visibleSegments) { segment in
             MapPolyline(coordinates: segment.coordinates)
               .stroke(
                 LEDTheme.lineColor(for: segment.route),
-                style: StrokeStyle(lineWidth: 4.5, lineCap: .round, lineJoin: .round)
+                style: StrokeStyle(
+                  lineWidth: segment.isOneWay ? 2.8 : 5.6,
+                  lineCap: .round,
+                  lineJoin: .round
+                )
+              )
+          }
+
+          // 3. Crisp screen-space center divider groove on two-way sections so bidirectional tracks
+          // read as twin parallel rails at every zoom level, splitting into single rails on one-way loops
+          ForEach(visibleSegments.filter { !$0.isOneWay }) { segment in
+            MapPolyline(coordinates: segment.coordinates)
+              .stroke(
+                Color.black.opacity(0.84),
+                style: StrokeStyle(lineWidth: 1.35, lineCap: .butt, lineJoin: .round)
               )
           }
 
@@ -94,7 +142,7 @@ struct StationMapScreen: View {
 
             Annotation(
               station.name,
-              coordinate: station.location.coordinate,
+              coordinate: mapCoordinate(for: station),
               anchor: .center
             ) {
               Button {
@@ -330,7 +378,7 @@ struct StationMapScreen: View {
       selectedShortCode = station.shortCode
       cameraPosition = .region(
         MKCoordinateRegion(
-          center: station.location.coordinate,
+          center: mapCoordinate(for: station),
           span: MKCoordinateSpan(latitudeDelta: 0.025, longitudeDelta: 0.025)
         )
       )
