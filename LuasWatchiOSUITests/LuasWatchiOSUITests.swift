@@ -21,13 +21,10 @@ final class LuasWatchiOSUITests: XCTestCase {
     if continueButton.waitForExistence(timeout: 3) {
       attachScreenshot(name: "00_Onboarding_PrePermission", app: app)
       continueButton.tap()
-
-      let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-      let allowButton = springboard.buttons["Allow While Using App"]
-      if allowButton.waitForExistence(timeout: 4) {
-        allowButton.tap()
-      }
+      dismissLocationPromptIfNeeded()
       sleep(2)
+    } else {
+      dismissLocationPromptIfNeeded()
     }
 
     // 0b. If Stations onboarding screen is active, complete it by picking Closest Stop or Featured Stop
@@ -80,13 +77,13 @@ final class LuasWatchiOSUITests: XCTestCase {
       }
       attachScreenshot(name: "03_Map_Dublin_Network", app: app)
     } else {
-      app.tabBars.buttons["Map"].tap()
+      tapTab("Map", in: app)
       sleep(3)
       attachScreenshot(name: "03_Map_Dublin_Network", app: app)
     }
 
     // 3. Switch to Stations tab & test directory + search
-    app.tabBars.buttons["Stations"].tap()
+    tapTab("Stations", in: app)
     XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 5))
     sleep(1)
     attachScreenshot(name: "04_Stations_Directory", app: app)
@@ -104,6 +101,24 @@ final class LuasWatchiOSUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Live Departures"].waitForExistence(timeout: 5))
         attachScreenshot(name: "05_Live_Red_Line_Heuston", app: app)
       }
+    }
+  }
+
+  private func dismissLocationPromptIfNeeded() {
+    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    let allowButton = springboard.buttons["Allow While Using App"]
+    if allowButton.waitForExistence(timeout: 3) {
+      allowButton.tap()
+    }
+  }
+
+  private func tapTab(_ title: String, in app: XCUIApplication) {
+    let tabBarButton = app.tabBars.buttons[title]
+    if tabBarButton.exists {
+      tabBarButton.tap()
+    } else {
+      // iPhone Duo renders TabView items inside a vertical Toolbar capsule instead of a UITabBar
+      app.buttons[title].firstMatch.tap()
     }
   }
 
