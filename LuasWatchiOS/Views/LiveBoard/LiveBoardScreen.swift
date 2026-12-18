@@ -91,13 +91,6 @@ struct LiveBoardScreen: View {
 
   private static let scrollTopID = "liveBoardTop"
 
-  private var navigationBarTitle: String {
-    if let station = activeStation {
-      return "\(station.name) · Live"
-    }
-    return "Live Departures"
-  }
-
   var body: some View {
     NavigationStack {
       ScrollViewReader { scrollProxy in
@@ -165,7 +158,7 @@ struct LiveBoardScreen: View {
           hapticCount += 1
           await onRefresh()
         }
-        .navigationTitle(navigationBarTitle)
+        .navigationTitle("Live Departures")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(LEDTheme.appBackground, for: .navigationBar)
         .toolbarTitleMenu {
@@ -201,9 +194,9 @@ struct LiveBoardScreen: View {
   // MARK: - Station Header & Action Pills
 
   private func stationHeader(for station: TrainStation) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
-      // Compact metadata row: Line + Mode badges on left, Favourite button on right
-      // (Station title now lives in the pinned navigation bar above so it stays visible while scrolling.)
+    VStack(alignment: .leading, spacing: 6) {
+      // Top metadata row: Line + Mode badges on left, compact Favourite button on right
+      // so the station title below gets the full screen width even for long stop names.
       HStack(alignment: .center, spacing: 8) {
         LineBadge(route: station.route)
         modeBadge
@@ -234,6 +227,14 @@ struct LiveBoardScreen: View {
         .buttonStyle(.plain)
         .accessibilityLabel(isFavourite ? "Remove from favourites" : "Add to favourites")
       }
+
+      // Full-width station title (fits even 19-char stops like "Leopardstown Valley" cleanly)
+      Text(station.name)
+        .font(.system(size: 26, weight: .bold, design: .rounded))
+        .foregroundStyle(.white)
+        .lineLimit(2)
+        .minimumScaleFactor(0.78)
+        .fixedSize(horizontal: false, vertical: true)
 
       // Compact inline row: walking distance on the left, On Map & Walk chips on the right.
       // Automatically wraps cleanly on narrow screens or large Dynamic Type sizes.
