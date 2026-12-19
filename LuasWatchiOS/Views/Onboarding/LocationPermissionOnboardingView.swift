@@ -108,40 +108,25 @@ struct LocationPermissionOnboardingView: View {
   }
 
   private var ledEmblem: some View {
-    VStack(spacing: 12) {
-      ZStack(alignment: .topTrailing) {
-        VStack(spacing: 10) {
-          Image(systemName: "tram.fill")
-            .font(.system(size: 40, weight: .semibold))
-            .ledPhosphor(color: LEDTheme.ledAmberBright, glowRadius: 8)
-
-          HStack(spacing: 10) {
-            Capsule()
-              .fill(Color("luasGreen"))
-              .frame(width: 26, height: 4)
-              .shadow(color: Color("luasGreen").opacity(0.6), radius: 4)
-            Capsule()
-              .fill(Color("luasRed"))
-              .frame(width: 26, height: 4)
-              .shadow(color: Color("luasRed").opacity(0.6), radius: 4)
-          }
-        }
+    ZStack(alignment: .topTrailing) {
+      Image("AppLogo")
+        .resizable()
+        .scaledToFill()
         .frame(width: 104, height: 104)
-        .background(LEDMatrixBackground(cornerRadius: 22))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(
-          RoundedRectangle(cornerRadius: 22, style: .continuous)
+          RoundedRectangle(cornerRadius: 24, style: .continuous)
             .strokeBorder(LEDTheme.boardBezelHighlight, lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.6), radius: 18, x: 0, y: 8)
+        .shadow(color: .black.opacity(0.65), radius: 18, x: 0, y: 8)
 
-        Image(systemName: "location.fill")
-          .font(.system(size: 13, weight: .bold))
-          .foregroundStyle(.black)
-          .frame(width: 28, height: 28)
-          .background(Circle().fill(LEDTheme.ledAmber))
-          .overlay(Circle().strokeBorder(LEDTheme.appBackground, lineWidth: 2.5))
-          .offset(x: 8, y: -8)
-      }
+      Image(systemName: "location.fill")
+        .font(.system(size: 13, weight: .bold))
+        .foregroundStyle(.black)
+        .frame(width: 28, height: 28)
+        .background(Circle().fill(LEDTheme.ledAmber))
+        .overlay(Circle().strokeBorder(LEDTheme.appBackground, lineWidth: 2.5))
+        .offset(x: 8, y: -8)
     }
   }
 

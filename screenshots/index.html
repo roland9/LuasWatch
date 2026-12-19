@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LuasWatch 3.0 — App Store &amp; Website Screenshots</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #161a20;
+      --surface-2: #1e232b;
+      --border: #2a313c;
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --amber: #ffc20a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 14, 18, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.12);
+      object-fit: cover;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    .tagline {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover { border-color: var(--amber); }
+    .filter-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #0c0e12;
+    }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .stat strong { color: var(--text); margin-right: 4px; }
+    .device-section { margin-bottom: 48px; }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-header h2 { margin: 0; font-size: 1.35rem; letter-spacing: -0.015em; }
+    .subtitle { margin: 3px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .section-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--amber);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .grid { display: grid; gap: 20px; }
+    .phone-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .ipad-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    .watch-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 194, 10, 0.45);
+    }
+    .thumb-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #07080a;
+      padding: 14px;
+      text-decoration: none;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      display: block;
+    }
+    .watch-thumb img {
+      max-width: 176px;
+      border-radius: 28px;
+      border: 2px solid #2a313c;
+    }
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card h3 { margin: 0; font-size: 0.96rem; font-weight: 600; }
+    .badge {
+      flex-shrink: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .card p {
+      margin: 6px 0 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      flex: 1;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.75rem;
+    }
+    .meta {
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dl {
+      color: var(--amber);
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .dl:hover { text-decoration: underline; }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 6, 8, 0.92);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lb-inner {
+      max-width: 92vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .lb-inner img {
+      max-width: 88vw;
+      max-height: 78vh;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+    .lb-caption { text-align: center; max-width: 680px; }
+    .lb-caption strong { color: var(--text); display: block; font-size: 1rem; }
+    .lb-caption span { color: var(--muted); font-size: 0.86rem; }
+    .lb-controls { display: flex; gap: 10px; }
+    .lb-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .lb-btn:hover { border-color: var(--amber); color: var(--amber); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img class="brand-icon" src="icon.png" alt="LuasWatch Icon" />
+        <div>
+          <h1>LuasWatch 3.0 — Screenshots</h1>
+          <p class="tagline">App Store &amp; website gallery across iPhone, iPad, and Apple Watch simulators (Dark Mode)</p>
+        </div>
+      </div>
+      <div class="filters" role="tablist" aria-label="Filter screenshots by platform">
+        <button class="filter-btn active" data-filter="all">All (45)</button>
+        <button class="filter-btn" data-filter="ios">iPhone (20)</button>
+        <button class="filter-btn" data-filter="ipad">iPad (10)</button>
+        <button class="filter-btn" data-filter="watchos">Apple Watch (15)</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="summary-bar">
+      <div class="stat"><strong>45</strong> total screenshots</div>
+      <div class="stat"><strong>6</strong> device formats (iPhone 6.9&quot;, iPhone 6.3&quot;, iPad 13&quot;, Watch 49mm / 46mm / 42mm)</div>
+      <div class="stat"><strong>Live Data</strong> Dublin Red &amp; Green Lines · 9:41 status bar on iOS/iPadOS</div>
+    </div>
+
+    
+    <section class="device-section" data-platform="ios" data-device="iphone-18-pro-max">
+      <div class="section-header">
+        <div>
+          <h2>iPhone 18 Pro Max</h2>
+          <p class="subtitle">6.9&quot; Display (App Store Primary iPhone)</p>
+        </div>
+        <div class="section-meta">
+          <span class="pill">1320×2868 px</span>
+          <span class="pill">10 screenshots</span>
+        </div>
+      </div>
+      <div class="grid phone-grid">
+        
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/01_onboarding_welcome.png" onclick="openLightbox(0); return false;">
+            <img src="iphone-18-pro-max/01_onboarding_welcome.png" alt="iPhone 18 Pro Max - Welcome &amp; Location Onboarding" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Welcome &amp; Location Onboarding</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>First-launch explanation screen with the updated tram app icon before requesting GPS permission.</p>
+            <div class="card-footer">
+              <span class="meta">01_onboarding_welcome.png · 322 KB</span>
+              <a class="dl" href="iphone-18-pro-max/01_onboarding_welcome.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/02_onboarding_stations.png" onclick="openLightbox(1); return false;">
+            <img src="iphone-18-pro-max/02_onboarding_stations.png" alt="iPhone 18 Pro Max - Choose Your Stop (Live Preview)" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Choose Your Stop (Live Preview)</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>Onboarding stations view highlighting the nearest Dublin stop with live tram arrivals.</p>
+            <div class="card-footer">
+              <span class="meta">02_onboarding_stations.png · 377 KB</span>
+              <a class="dl" href="iphone-18-pro-max/02_onboarding_stations.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/03_live_red_heuston.png" onclick="openLightbox(2); return false;">
+            <img src="iphone-18-pro-max/03_live_red_heuston.png" alt="iPhone 18 Pro Max - Live Board — Red Line (Heuston)" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Live Board — Red Line (Heuston)</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>Recessed amber LED departure board for Heuston with top Favourites rail and walking distance.</p>
+            <div class="card-footer">
+              <span class="meta">03_live_red_heuston.png · 589 KB</span>
+              <a class="dl" href="iphone-18-pro-max/03_live_red_heuston.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/04_live_green_closest.png" onclick="openLightbox(3); return false;">
+            <img src="iphone-18-pro-max/04_live_green_closest.png" alt="iPhone 18 Pro Max - Live Board — Green Line (Closest)" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Live Board — Green Line (Closest)</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>Auto-detected nearest stop (St. Stephen&#x27;s Green) showing walking time and dimmed unreachable trams.</p>
+            <div class="card-footer">
+              <span class="meta">04_live_green_closest.png · 697 KB</span>
+              <a class="dl" href="iphone-18-pro-max/04_live_green_closest.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/05_leave_now_reminder.png" onclick="openLightbox(4); return false;">
+            <img src="iphone-18-pro-max/05_leave_now_reminder.png" alt="iPhone 18 Pro Max - Leave Now Reminder Sheet" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Leave Now Reminder Sheet</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>Tap any upcoming tram to schedule a local walk-time + buffer departure alert.</p>
+            <div class="card-footer">
+              <span class="meta">05_leave_now_reminder.png · 466 KB</span>
+              <a class="dl" href="iphone-18-pro-max/05_leave_now_reminder.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/06_map_station_preview.png" onclick="openLightbox(5); return false;">
+            <img src="iphone-18-pro-max/06_map_station_preview.png" alt="iPhone 18 Pro Max - Network Map — Live Station Preview" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Network Map — Live Station Preview</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>Interactive Dublin map zoomed on St. Stephen&#x27;s Green with a floating live LED departure card.</p>
+            <div class="card-footer">
+              <span class="meta">06_map_station_preview.png · 1.9 MB</span>
+              <a class="dl" href="iphone-18-pro-max/06_map_station_preview.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/07_map_city_centre.png" onclick="openLightbox(6); return false;">
+            <img src="iphone-18-pro-max/07_map_city_centre.png" alt="iPhone 18 Pro Max - Network Map — City Centre Detail" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Network Map — City Centre Detail</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>Smoothed twin-rail tracks, Abbey Street Red/Green crossing, and the Green Line one-way loop.</p>
+            <div class="card-footer">
+              <span class="meta">07_map_city_centre.png · 1.9 MB</span>
+              <a class="dl" href="iphone-18-pro-max/07_map_city_centre.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/08_map_dublin_network.png" onclick="openLightbox(7); return false;">
+            <img src="iphone-18-pro-max/08_map_dublin_network.png" alt="iPhone 18 Pro Max - Network Map — Full Dublin Network" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Network Map — Full Dublin Network</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>All 67 Red and Green Line stops across Greater Dublin from Saggart &amp; Tallaght to Bride&#x27;s Glen.</p>
+            <div class="card-footer">
+              <span class="meta">08_map_dublin_network.png · 1.2 MB</span>
+              <a class="dl" href="iphone-18-pro-max/08_map_dublin_network.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/09_stations_directory.png" onclick="openLightbox(8); return false;">
+            <img src="iphone-18-pro-max/09_stations_directory.png" alt="iPhone 18 Pro Max - Stations Directory &amp; iCloud Favourites" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Stations Directory &amp; iCloud Favourites</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>Automatic Closest/Other Line shortcuts, iCloud-synced Favourites, Recently Viewed, and line lists.</p>
+            <div class="card-footer">
+              <span class="meta">09_stations_directory.png · 284 KB</span>
+              <a class="dl" href="iphone-18-pro-max/09_stations_directory.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro-max">
+          <a class="thumb-wrap" href="iphone-18-pro-max/10_stations_search.png" onclick="openLightbox(9); return false;">
+            <img src="iphone-18-pro-max/10_stations_search.png" alt="iPhone 18 Pro Max - Instant Station Search" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Instant Station Search</h3>
+              <span class="badge">1320×2868</span>
+            </div>
+            <p>Search all 67 Luas stops by name, short code, or diacritics (e.g. O&#x27;Connell stops).</p>
+            <div class="card-footer">
+              <span class="meta">10_stations_search.png · 240 KB</span>
+              <a class="dl" href="iphone-18-pro-max/10_stations_search.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="device-section" data-platform="ios" data-device="iphone-18-pro">
+      <div class="section-header">
+        <div>
+          <h2>iPhone 18 Pro</h2>
+          <p class="subtitle">6.3&quot; Display (Standard iPhone)</p>
+        </div>
+        <div class="section-meta">
+          <span class="pill">1206×2622 px</span>
+          <span class="pill">10 screenshots</span>
+        </div>
+      </div>
+      <div class="grid phone-grid">
+        
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/01_onboarding_welcome.png" onclick="openLightbox(10); return false;">
+            <img src="iphone-18-pro/01_onboarding_welcome.png" alt="iPhone 18 Pro - Welcome &amp; Location Onboarding" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Welcome &amp; Location Onboarding</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>First-launch explanation screen with the updated tram app icon before requesting GPS permission.</p>
+            <div class="card-footer">
+              <span class="meta">01_onboarding_welcome.png · 318 KB</span>
+              <a class="dl" href="iphone-18-pro/01_onboarding_welcome.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/02_onboarding_stations.png" onclick="openLightbox(11); return false;">
+            <img src="iphone-18-pro/02_onboarding_stations.png" alt="iPhone 18 Pro - Choose Your Stop (Live Preview)" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Choose Your Stop (Live Preview)</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>Onboarding stations view highlighting the nearest Dublin stop with live tram arrivals.</p>
+            <div class="card-footer">
+              <span class="meta">02_onboarding_stations.png · 356 KB</span>
+              <a class="dl" href="iphone-18-pro/02_onboarding_stations.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/03_live_red_heuston.png" onclick="openLightbox(12); return false;">
+            <img src="iphone-18-pro/03_live_red_heuston.png" alt="iPhone 18 Pro - Live Board — Red Line (Heuston)" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Live Board — Red Line (Heuston)</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>Recessed amber LED departure board for Heuston with top Favourites rail and walking distance.</p>
+            <div class="card-footer">
+              <span class="meta">03_live_red_heuston.png · 631 KB</span>
+              <a class="dl" href="iphone-18-pro/03_live_red_heuston.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/04_live_green_closest.png" onclick="openLightbox(13); return false;">
+            <img src="iphone-18-pro/04_live_green_closest.png" alt="iPhone 18 Pro - Live Board — Green Line (Closest)" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Live Board — Green Line (Closest)</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>Auto-detected nearest stop (St. Stephen&#x27;s Green) showing walking time and dimmed unreachable trams.</p>
+            <div class="card-footer">
+              <span class="meta">04_live_green_closest.png · 707 KB</span>
+              <a class="dl" href="iphone-18-pro/04_live_green_closest.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/05_leave_now_reminder.png" onclick="openLightbox(14); return false;">
+            <img src="iphone-18-pro/05_leave_now_reminder.png" alt="iPhone 18 Pro - Leave Now Reminder Sheet" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Leave Now Reminder Sheet</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>Tap any upcoming tram to schedule a local walk-time + buffer departure alert.</p>
+            <div class="card-footer">
+              <span class="meta">05_leave_now_reminder.png · 445 KB</span>
+              <a class="dl" href="iphone-18-pro/05_leave_now_reminder.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/06_map_station_preview.png" onclick="openLightbox(15); return false;">
+            <img src="iphone-18-pro/06_map_station_preview.png" alt="iPhone 18 Pro - Network Map — Live Station Preview" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Network Map — Live Station Preview</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>Interactive Dublin map zoomed on St. Stephen&#x27;s Green with a floating live LED departure card.</p>
+            <div class="card-footer">
+              <span class="meta">06_map_station_preview.png · 1.7 MB</span>
+              <a class="dl" href="iphone-18-pro/06_map_station_preview.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/07_map_city_centre.png" onclick="openLightbox(16); return false;">
+            <img src="iphone-18-pro/07_map_city_centre.png" alt="iPhone 18 Pro - Network Map — City Centre Detail" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Network Map — City Centre Detail</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>Smoothed twin-rail tracks, Abbey Street Red/Green crossing, and the Green Line one-way loop.</p>
+            <div class="card-footer">
+              <span class="meta">07_map_city_centre.png · 1.7 MB</span>
+              <a class="dl" href="iphone-18-pro/07_map_city_centre.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/08_map_dublin_network.png" onclick="openLightbox(17); return false;">
+            <img src="iphone-18-pro/08_map_dublin_network.png" alt="iPhone 18 Pro - Network Map — Full Dublin Network" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Network Map — Full Dublin Network</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>All 67 Red and Green Line stops across Greater Dublin from Saggart &amp; Tallaght to Bride&#x27;s Glen.</p>
+            <div class="card-footer">
+              <span class="meta">08_map_dublin_network.png · 1.1 MB</span>
+              <a class="dl" href="iphone-18-pro/08_map_dublin_network.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/09_stations_directory.png" onclick="openLightbox(18); return false;">
+            <img src="iphone-18-pro/09_stations_directory.png" alt="iPhone 18 Pro - Stations Directory &amp; iCloud Favourites" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Stations Directory &amp; iCloud Favourites</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>Automatic Closest/Other Line shortcuts, iCloud-synced Favourites, Recently Viewed, and line lists.</p>
+            <div class="card-footer">
+              <span class="meta">09_stations_directory.png · 266 KB</span>
+              <a class="dl" href="iphone-18-pro/09_stations_directory.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ios" data-device="iphone-18-pro">
+          <a class="thumb-wrap" href="iphone-18-pro/10_stations_search.png" onclick="openLightbox(19); return false;">
+            <img src="iphone-18-pro/10_stations_search.png" alt="iPhone 18 Pro - Instant Station Search" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Instant Station Search</h3>
+              <span class="badge">1206×2622</span>
+            </div>
+            <p>Search all 67 Luas stops by name, short code, or diacritics (e.g. O&#x27;Connell stops).</p>
+            <div class="card-footer">
+              <span class="meta">10_stations_search.png · 225 KB</span>
+              <a class="dl" href="iphone-18-pro/10_stations_search.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="device-section" data-platform="ipad" data-device="ipad-pro-13">
+      <div class="section-header">
+        <div>
+          <h2>iPad Pro 13-inch (M5)</h2>
+          <p class="subtitle">13&quot; Display (App Store iPad)</p>
+        </div>
+        <div class="section-meta">
+          <span class="pill">2064×2752 px</span>
+          <span class="pill">10 screenshots</span>
+        </div>
+      </div>
+      <div class="grid ipad-grid">
+        
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/01_onboarding_welcome.png" onclick="openLightbox(20); return false;">
+            <img src="ipad-pro-13/01_onboarding_welcome.png" alt="iPad Pro 13-inch (M5) - Welcome &amp; Location Onboarding" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Welcome &amp; Location Onboarding</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>First-launch explanation screen with the updated tram app icon before requesting GPS permission.</p>
+            <div class="card-footer">
+              <span class="meta">01_onboarding_welcome.png · 244 KB</span>
+              <a class="dl" href="ipad-pro-13/01_onboarding_welcome.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/02_onboarding_stations.png" onclick="openLightbox(21); return false;">
+            <img src="ipad-pro-13/02_onboarding_stations.png" alt="iPad Pro 13-inch (M5) - Choose Your Stop (Live Preview)" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Choose Your Stop (Live Preview)</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>Onboarding stations view highlighting the nearest Dublin stop with live tram arrivals.</p>
+            <div class="card-footer">
+              <span class="meta">02_onboarding_stations.png · 358 KB</span>
+              <a class="dl" href="ipad-pro-13/02_onboarding_stations.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/03_live_red_heuston.png" onclick="openLightbox(22); return false;">
+            <img src="ipad-pro-13/03_live_red_heuston.png" alt="iPad Pro 13-inch (M5) - Live Board — Red Line (Heuston)" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Live Board — Red Line (Heuston)</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>Recessed amber LED departure board for Heuston with top Favourites rail and walking distance.</p>
+            <div class="card-footer">
+              <span class="meta">03_live_red_heuston.png · 489 KB</span>
+              <a class="dl" href="ipad-pro-13/03_live_red_heuston.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/04_live_green_closest.png" onclick="openLightbox(23); return false;">
+            <img src="ipad-pro-13/04_live_green_closest.png" alt="iPad Pro 13-inch (M5) - Live Board — Green Line (Closest)" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Live Board — Green Line (Closest)</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>Auto-detected nearest stop (St. Stephen&#x27;s Green) showing walking time and dimmed unreachable trams.</p>
+            <div class="card-footer">
+              <span class="meta">04_live_green_closest.png · 518 KB</span>
+              <a class="dl" href="ipad-pro-13/04_live_green_closest.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/05_leave_now_reminder.png" onclick="openLightbox(24); return false;">
+            <img src="ipad-pro-13/05_leave_now_reminder.png" alt="iPad Pro 13-inch (M5) - Leave Now Reminder Sheet" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Leave Now Reminder Sheet</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>Tap any upcoming tram to schedule a local walk-time + buffer departure alert.</p>
+            <div class="card-footer">
+              <span class="meta">05_leave_now_reminder.png · 538 KB</span>
+              <a class="dl" href="ipad-pro-13/05_leave_now_reminder.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/06_map_station_preview.png" onclick="openLightbox(25); return false;">
+            <img src="ipad-pro-13/06_map_station_preview.png" alt="iPad Pro 13-inch (M5) - Network Map — Live Station Preview" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Network Map — Live Station Preview</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>Interactive Dublin map zoomed on St. Stephen&#x27;s Green with a floating live LED departure card.</p>
+            <div class="card-footer">
+              <span class="meta">06_map_station_preview.png · 3.3 MB</span>
+              <a class="dl" href="ipad-pro-13/06_map_station_preview.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/07_map_city_centre.png" onclick="openLightbox(26); return false;">
+            <img src="ipad-pro-13/07_map_city_centre.png" alt="iPad Pro 13-inch (M5) - Network Map — City Centre Detail" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Network Map — City Centre Detail</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>Smoothed twin-rail tracks, Abbey Street Red/Green crossing, and the Green Line one-way loop.</p>
+            <div class="card-footer">
+              <span class="meta">07_map_city_centre.png · 2.6 MB</span>
+              <a class="dl" href="ipad-pro-13/07_map_city_centre.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/08_map_dublin_network.png" onclick="openLightbox(27); return false;">
+            <img src="ipad-pro-13/08_map_dublin_network.png" alt="iPad Pro 13-inch (M5) - Network Map — Full Dublin Network" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Network Map — Full Dublin Network</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>All 67 Red and Green Line stops across Greater Dublin from Saggart &amp; Tallaght to Bride&#x27;s Glen.</p>
+            <div class="card-footer">
+              <span class="meta">08_map_dublin_network.png · 3.0 MB</span>
+              <a class="dl" href="ipad-pro-13/08_map_dublin_network.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/09_stations_directory.png" onclick="openLightbox(28); return false;">
+            <img src="ipad-pro-13/09_stations_directory.png" alt="iPad Pro 13-inch (M5) - Stations Directory &amp; iCloud Favourites" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Stations Directory &amp; iCloud Favourites</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>Automatic Closest/Other Line shortcuts, iCloud-synced Favourites, Recently Viewed, and line lists.</p>
+            <div class="card-footer">
+              <span class="meta">09_stations_directory.png · 293 KB</span>
+              <a class="dl" href="ipad-pro-13/09_stations_directory.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="ipad" data-device="ipad-pro-13">
+          <a class="thumb-wrap" href="ipad-pro-13/10_stations_search.png" onclick="openLightbox(29); return false;">
+            <img src="ipad-pro-13/10_stations_search.png" alt="iPad Pro 13-inch (M5) - Instant Station Search" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Instant Station Search</h3>
+              <span class="badge">2064×2752</span>
+            </div>
+            <p>Search all 67 Luas stops by name, short code, or diacritics (e.g. O&#x27;Connell stops).</p>
+            <div class="card-footer">
+              <span class="meta">10_stations_search.png · 216 KB</span>
+              <a class="dl" href="ipad-pro-13/10_stations_search.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="device-section" data-platform="watchos" data-device="watch-ultra-49mm">
+      <div class="section-header">
+        <div>
+          <h2>Apple Watch Ultra 4 (49mm)</h2>
+          <p class="subtitle">49mm Display (App Store Ultra)</p>
+        </div>
+        <div class="section-meta">
+          <span class="pill">422×514 px</span>
+          <span class="pill">5 screenshots</span>
+        </div>
+      </div>
+      <div class="grid watch-grid">
+        
+        <article class="card" data-platform="watchos" data-device="watch-ultra-49mm">
+          <a class="thumb-wrap watch-thumb" href="watch-ultra-49mm/01_watch_live_green.png" onclick="openLightbox(30); return false;">
+            <img src="watch-ultra-49mm/01_watch_live_green.png" alt="Apple Watch Ultra 4 (49mm) - Watch — Live Green Line" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Live Green Line</h3>
+              <span class="badge">422×514</span>
+            </div>
+            <p>Glanceable Inbound &amp; Outbound departures at St. Stephen&#x27;s Green with green route gradient.</p>
+            <div class="card-footer">
+              <span class="meta">01_watch_live_green.png · 75 KB</span>
+              <a class="dl" href="watch-ultra-49mm/01_watch_live_green.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-ultra-49mm">
+          <a class="thumb-wrap watch-thumb" href="watch-ultra-49mm/02_watch_direction_filtered.png" onclick="openLightbox(31); return false;">
+            <img src="watch-ultra-49mm/02_watch_direction_filtered.png" alt="Apple Watch Ultra 4 (49mm) - Watch — Single-Direction Filter" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Single-Direction Filter</h3>
+              <span class="badge">422×514</span>
+            </div>
+            <p>Filtered Inbound-only timetable with direction toggle and synced Favourite heart.</p>
+            <div class="card-footer">
+              <span class="meta">02_watch_direction_filtered.png · 66 KB</span>
+              <a class="dl" href="watch-ultra-49mm/02_watch_direction_filtered.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-ultra-49mm">
+          <a class="thumb-wrap watch-thumb" href="watch-ultra-49mm/03_watch_line_stations.png" onclick="openLightbox(32); return false;">
+            <img src="watch-ultra-49mm/03_watch_line_stations.png" alt="Apple Watch Ultra 4 (49mm) - Watch — Vertical Line Switcher" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Vertical Line Switcher</h3>
+              <span class="badge">422×514</span>
+            </div>
+            <p>Swipe vertically to jump straight to any stop on the current Luas line.</p>
+            <div class="card-footer">
+              <span class="meta">03_watch_line_stations.png · 81 KB</span>
+              <a class="dl" href="watch-ultra-49mm/03_watch_line_stations.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-ultra-49mm">
+          <a class="thumb-wrap watch-thumb" href="watch-ultra-49mm/04_watch_sidebar.png" onclick="openLightbox(33); return false;">
+            <img src="watch-ultra-49mm/04_watch_sidebar.png" alt="Apple Watch Ultra 4 (49mm) - Watch — Favourites &amp; Nearby Sidebar" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Favourites &amp; Nearby Sidebar</h3>
+              <span class="badge">422×514</span>
+            </div>
+            <p>Quick access to iCloud-synced Favourites, Closest Station, and Red/Green Line browsers.</p>
+            <div class="card-footer">
+              <span class="meta">04_watch_sidebar.png · 71 KB</span>
+              <a class="dl" href="watch-ultra-49mm/04_watch_sidebar.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-ultra-49mm">
+          <a class="thumb-wrap watch-thumb" href="watch-ultra-49mm/05_watch_live_red.png" onclick="openLightbox(34); return false;">
+            <img src="watch-ultra-49mm/05_watch_live_red.png" alt="Apple Watch Ultra 4 (49mm) - Watch — Live Red Line" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Live Red Line</h3>
+              <span class="badge">422×514</span>
+            </div>
+            <p>Real-time Red Line departures with glowing red route gradient and overflow indicator.</p>
+            <div class="card-footer">
+              <span class="meta">05_watch_live_red.png · 64 KB</span>
+              <a class="dl" href="watch-ultra-49mm/05_watch_live_red.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="device-section" data-platform="watchos" data-device="watch-series-12-46mm">
+      <div class="section-header">
+        <div>
+          <h2>Apple Watch Series 12 (46mm)</h2>
+          <p class="subtitle">46mm Display (App Store Series)</p>
+        </div>
+        <div class="section-meta">
+          <span class="pill">416×496 px</span>
+          <span class="pill">5 screenshots</span>
+        </div>
+      </div>
+      <div class="grid watch-grid">
+        
+        <article class="card" data-platform="watchos" data-device="watch-series-12-46mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-46mm/01_watch_live_green.png" onclick="openLightbox(35); return false;">
+            <img src="watch-series-12-46mm/01_watch_live_green.png" alt="Apple Watch Series 12 (46mm) - Watch — Live Green Line" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Live Green Line</h3>
+              <span class="badge">416×496</span>
+            </div>
+            <p>Glanceable Inbound &amp; Outbound departures at St. Stephen&#x27;s Green with green route gradient.</p>
+            <div class="card-footer">
+              <span class="meta">01_watch_live_green.png · 70 KB</span>
+              <a class="dl" href="watch-series-12-46mm/01_watch_live_green.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-series-12-46mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-46mm/02_watch_direction_filtered.png" onclick="openLightbox(36); return false;">
+            <img src="watch-series-12-46mm/02_watch_direction_filtered.png" alt="Apple Watch Series 12 (46mm) - Watch — Single-Direction Filter" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Single-Direction Filter</h3>
+              <span class="badge">416×496</span>
+            </div>
+            <p>Filtered Inbound-only timetable with direction toggle and synced Favourite heart.</p>
+            <div class="card-footer">
+              <span class="meta">02_watch_direction_filtered.png · 64 KB</span>
+              <a class="dl" href="watch-series-12-46mm/02_watch_direction_filtered.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-series-12-46mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-46mm/03_watch_line_stations.png" onclick="openLightbox(37); return false;">
+            <img src="watch-series-12-46mm/03_watch_line_stations.png" alt="Apple Watch Series 12 (46mm) - Watch — Vertical Line Switcher" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Vertical Line Switcher</h3>
+              <span class="badge">416×496</span>
+            </div>
+            <p>Swipe vertically to jump straight to any stop on the current Luas line.</p>
+            <div class="card-footer">
+              <span class="meta">03_watch_line_stations.png · 82 KB</span>
+              <a class="dl" href="watch-series-12-46mm/03_watch_line_stations.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-series-12-46mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-46mm/04_watch_sidebar.png" onclick="openLightbox(38); return false;">
+            <img src="watch-series-12-46mm/04_watch_sidebar.png" alt="Apple Watch Series 12 (46mm) - Watch — Favourites &amp; Nearby Sidebar" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Favourites &amp; Nearby Sidebar</h3>
+              <span class="badge">416×496</span>
+            </div>
+            <p>Quick access to iCloud-synced Favourites, Closest Station, and Red/Green Line browsers.</p>
+            <div class="card-footer">
+              <span class="meta">04_watch_sidebar.png · 69 KB</span>
+              <a class="dl" href="watch-series-12-46mm/04_watch_sidebar.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-series-12-46mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-46mm/05_watch_live_red.png" onclick="openLightbox(39); return false;">
+            <img src="watch-series-12-46mm/05_watch_live_red.png" alt="Apple Watch Series 12 (46mm) - Watch — Live Red Line" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Live Red Line</h3>
+              <span class="badge">416×496</span>
+            </div>
+            <p>Real-time Red Line departures with glowing red route gradient and overflow indicator.</p>
+            <div class="card-footer">
+              <span class="meta">05_watch_live_red.png · 64 KB</span>
+              <a class="dl" href="watch-series-12-46mm/05_watch_live_red.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="device-section" data-platform="watchos" data-device="watch-series-12-42mm">
+      <div class="section-header">
+        <div>
+          <h2>Apple Watch Series 12 (42mm)</h2>
+          <p class="subtitle">42mm Display (Compact Watch)</p>
+        </div>
+        <div class="section-meta">
+          <span class="pill">374×446 px</span>
+          <span class="pill">5 screenshots</span>
+        </div>
+      </div>
+      <div class="grid watch-grid">
+        
+        <article class="card" data-platform="watchos" data-device="watch-series-12-42mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-42mm/01_watch_live_green.png" onclick="openLightbox(40); return false;">
+            <img src="watch-series-12-42mm/01_watch_live_green.png" alt="Apple Watch Series 12 (42mm) - Watch — Live Green Line" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Live Green Line</h3>
+              <span class="badge">374×446</span>
+            </div>
+            <p>Glanceable Inbound &amp; Outbound departures at St. Stephen&#x27;s Green with green route gradient.</p>
+            <div class="card-footer">
+              <span class="meta">01_watch_live_green.png · 63 KB</span>
+              <a class="dl" href="watch-series-12-42mm/01_watch_live_green.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-series-12-42mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-42mm/02_watch_direction_filtered.png" onclick="openLightbox(41); return false;">
+            <img src="watch-series-12-42mm/02_watch_direction_filtered.png" alt="Apple Watch Series 12 (42mm) - Watch — Single-Direction Filter" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Single-Direction Filter</h3>
+              <span class="badge">374×446</span>
+            </div>
+            <p>Filtered Inbound-only timetable with direction toggle and synced Favourite heart.</p>
+            <div class="card-footer">
+              <span class="meta">02_watch_direction_filtered.png · 56 KB</span>
+              <a class="dl" href="watch-series-12-42mm/02_watch_direction_filtered.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-series-12-42mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-42mm/03_watch_line_stations.png" onclick="openLightbox(42); return false;">
+            <img src="watch-series-12-42mm/03_watch_line_stations.png" alt="Apple Watch Series 12 (42mm) - Watch — Vertical Line Switcher" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Vertical Line Switcher</h3>
+              <span class="badge">374×446</span>
+            </div>
+            <p>Swipe vertically to jump straight to any stop on the current Luas line.</p>
+            <div class="card-footer">
+              <span class="meta">03_watch_line_stations.png · 70 KB</span>
+              <a class="dl" href="watch-series-12-42mm/03_watch_line_stations.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-series-12-42mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-42mm/04_watch_sidebar.png" onclick="openLightbox(43); return false;">
+            <img src="watch-series-12-42mm/04_watch_sidebar.png" alt="Apple Watch Series 12 (42mm) - Watch — Favourites &amp; Nearby Sidebar" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Favourites &amp; Nearby Sidebar</h3>
+              <span class="badge">374×446</span>
+            </div>
+            <p>Quick access to iCloud-synced Favourites, Closest Station, and Red/Green Line browsers.</p>
+            <div class="card-footer">
+              <span class="meta">04_watch_sidebar.png · 55 KB</span>
+              <a class="dl" href="watch-series-12-42mm/04_watch_sidebar.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-platform="watchos" data-device="watch-series-12-42mm">
+          <a class="thumb-wrap watch-thumb" href="watch-series-12-42mm/05_watch_live_red.png" onclick="openLightbox(44); return false;">
+            <img src="watch-series-12-42mm/05_watch_live_red.png" alt="Apple Watch Series 12 (42mm) - Watch — Live Red Line" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Watch — Live Red Line</h3>
+              <span class="badge">374×446</span>
+            </div>
+            <p>Real-time Red Line departures with glowing red route gradient and overflow indicator.</p>
+            <div class="card-footer">
+              <span class="meta">05_watch_live_red.png · 56 KB</span>
+              <a class="dl" href="watch-series-12-42mm/05_watch_live_red.png" download>Download PNG</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <div class="lb-inner">
+      <img id="lb-img" src="" alt="" />
+      <div class="lb-caption">
+        <strong id="lb-title"></strong>
+        <span id="lb-desc"></span>
+      </div>
+      <div class="lb-controls">
+        <button class="lb-btn" onclick="stepLightbox(-1)">← Prev</button>
+        <a class="lb-btn" id="lb-dl" href="#" download>Download PNG</a>
+        <button class="lb-btn" onclick="stepLightbox(1)">Next →</button>
+        <button class="lb-btn" onclick="closeLightbox()">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [{"src": "iphone-18-pro-max/01_onboarding_welcome.png", "filename": "01_onboarding_welcome.png", "title": "Welcome & Location Onboarding", "desc": "First-launch explanation screen with the updated tram app icon before requesting GPS permission.", "w": 1320, "h": 2868, "size": "322 KB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro-max/02_onboarding_stations.png", "filename": "02_onboarding_stations.png", "title": "Choose Your Stop (Live Preview)", "desc": "Onboarding stations view highlighting the nearest Dublin stop with live tram arrivals.", "w": 1320, "h": 2868, "size": "377 KB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro-max/03_live_red_heuston.png", "filename": "03_live_red_heuston.png", "title": "Live Board \u2014 Red Line (Heuston)", "desc": "Recessed amber LED departure board for Heuston with top Favourites rail and walking distance.", "w": 1320, "h": 2868, "size": "589 KB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro-max/04_live_green_closest.png", "filename": "04_live_green_closest.png", "title": "Live Board \u2014 Green Line (Closest)", "desc": "Auto-detected nearest stop (St. Stephen's Green) showing walking time and dimmed unreachable trams.", "w": 1320, "h": 2868, "size": "697 KB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro-max/05_leave_now_reminder.png", "filename": "05_leave_now_reminder.png", "title": "Leave Now Reminder Sheet", "desc": "Tap any upcoming tram to schedule a local walk-time + buffer departure alert.", "w": 1320, "h": 2868, "size": "466 KB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro-max/06_map_station_preview.png", "filename": "06_map_station_preview.png", "title": "Network Map \u2014 Live Station Preview", "desc": "Interactive Dublin map zoomed on St. Stephen's Green with a floating live LED departure card.", "w": 1320, "h": 2868, "size": "1.9 MB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro-max/07_map_city_centre.png", "filename": "07_map_city_centre.png", "title": "Network Map \u2014 City Centre Detail", "desc": "Smoothed twin-rail tracks, Abbey Street Red/Green crossing, and the Green Line one-way loop.", "w": 1320, "h": 2868, "size": "1.9 MB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro-max/08_map_dublin_network.png", "filename": "08_map_dublin_network.png", "title": "Network Map \u2014 Full Dublin Network", "desc": "All 67 Red and Green Line stops across Greater Dublin from Saggart & Tallaght to Bride's Glen.", "w": 1320, "h": 2868, "size": "1.2 MB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro-max/09_stations_directory.png", "filename": "09_stations_directory.png", "title": "Stations Directory & iCloud Favourites", "desc": "Automatic Closest/Other Line shortcuts, iCloud-synced Favourites, Recently Viewed, and line lists.", "w": 1320, "h": 2868, "size": "284 KB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro-max/10_stations_search.png", "filename": "10_stations_search.png", "title": "Instant Station Search", "desc": "Search all 67 Luas stops by name, short code, or diacritics (e.g. O'Connell stops).", "w": 1320, "h": 2868, "size": "240 KB", "device": "iPhone 18 Pro Max", "slug": "iphone-18-pro-max", "platform": "ios"}, {"src": "iphone-18-pro/01_onboarding_welcome.png", "filename": "01_onboarding_welcome.png", "title": "Welcome & Location Onboarding", "desc": "First-launch explanation screen with the updated tram app icon before requesting GPS permission.", "w": 1206, "h": 2622, "size": "318 KB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "iphone-18-pro/02_onboarding_stations.png", "filename": "02_onboarding_stations.png", "title": "Choose Your Stop (Live Preview)", "desc": "Onboarding stations view highlighting the nearest Dublin stop with live tram arrivals.", "w": 1206, "h": 2622, "size": "356 KB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "iphone-18-pro/03_live_red_heuston.png", "filename": "03_live_red_heuston.png", "title": "Live Board \u2014 Red Line (Heuston)", "desc": "Recessed amber LED departure board for Heuston with top Favourites rail and walking distance.", "w": 1206, "h": 2622, "size": "631 KB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "iphone-18-pro/04_live_green_closest.png", "filename": "04_live_green_closest.png", "title": "Live Board \u2014 Green Line (Closest)", "desc": "Auto-detected nearest stop (St. Stephen's Green) showing walking time and dimmed unreachable trams.", "w": 1206, "h": 2622, "size": "707 KB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "iphone-18-pro/05_leave_now_reminder.png", "filename": "05_leave_now_reminder.png", "title": "Leave Now Reminder Sheet", "desc": "Tap any upcoming tram to schedule a local walk-time + buffer departure alert.", "w": 1206, "h": 2622, "size": "445 KB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "iphone-18-pro/06_map_station_preview.png", "filename": "06_map_station_preview.png", "title": "Network Map \u2014 Live Station Preview", "desc": "Interactive Dublin map zoomed on St. Stephen's Green with a floating live LED departure card.", "w": 1206, "h": 2622, "size": "1.7 MB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "iphone-18-pro/07_map_city_centre.png", "filename": "07_map_city_centre.png", "title": "Network Map \u2014 City Centre Detail", "desc": "Smoothed twin-rail tracks, Abbey Street Red/Green crossing, and the Green Line one-way loop.", "w": 1206, "h": 2622, "size": "1.7 MB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "iphone-18-pro/08_map_dublin_network.png", "filename": "08_map_dublin_network.png", "title": "Network Map \u2014 Full Dublin Network", "desc": "All 67 Red and Green Line stops across Greater Dublin from Saggart & Tallaght to Bride's Glen.", "w": 1206, "h": 2622, "size": "1.1 MB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "iphone-18-pro/09_stations_directory.png", "filename": "09_stations_directory.png", "title": "Stations Directory & iCloud Favourites", "desc": "Automatic Closest/Other Line shortcuts, iCloud-synced Favourites, Recently Viewed, and line lists.", "w": 1206, "h": 2622, "size": "266 KB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "iphone-18-pro/10_stations_search.png", "filename": "10_stations_search.png", "title": "Instant Station Search", "desc": "Search all 67 Luas stops by name, short code, or diacritics (e.g. O'Connell stops).", "w": 1206, "h": 2622, "size": "225 KB", "device": "iPhone 18 Pro", "slug": "iphone-18-pro", "platform": "ios"}, {"src": "ipad-pro-13/01_onboarding_welcome.png", "filename": "01_onboarding_welcome.png", "title": "Welcome & Location Onboarding", "desc": "First-launch explanation screen with the updated tram app icon before requesting GPS permission.", "w": 2064, "h": 2752, "size": "244 KB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "ipad-pro-13/02_onboarding_stations.png", "filename": "02_onboarding_stations.png", "title": "Choose Your Stop (Live Preview)", "desc": "Onboarding stations view highlighting the nearest Dublin stop with live tram arrivals.", "w": 2064, "h": 2752, "size": "358 KB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "ipad-pro-13/03_live_red_heuston.png", "filename": "03_live_red_heuston.png", "title": "Live Board \u2014 Red Line (Heuston)", "desc": "Recessed amber LED departure board for Heuston with top Favourites rail and walking distance.", "w": 2064, "h": 2752, "size": "489 KB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "ipad-pro-13/04_live_green_closest.png", "filename": "04_live_green_closest.png", "title": "Live Board \u2014 Green Line (Closest)", "desc": "Auto-detected nearest stop (St. Stephen's Green) showing walking time and dimmed unreachable trams.", "w": 2064, "h": 2752, "size": "518 KB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "ipad-pro-13/05_leave_now_reminder.png", "filename": "05_leave_now_reminder.png", "title": "Leave Now Reminder Sheet", "desc": "Tap any upcoming tram to schedule a local walk-time + buffer departure alert.", "w": 2064, "h": 2752, "size": "538 KB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "ipad-pro-13/06_map_station_preview.png", "filename": "06_map_station_preview.png", "title": "Network Map \u2014 Live Station Preview", "desc": "Interactive Dublin map zoomed on St. Stephen's Green with a floating live LED departure card.", "w": 2064, "h": 2752, "size": "3.3 MB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "ipad-pro-13/07_map_city_centre.png", "filename": "07_map_city_centre.png", "title": "Network Map \u2014 City Centre Detail", "desc": "Smoothed twin-rail tracks, Abbey Street Red/Green crossing, and the Green Line one-way loop.", "w": 2064, "h": 2752, "size": "2.6 MB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "ipad-pro-13/08_map_dublin_network.png", "filename": "08_map_dublin_network.png", "title": "Network Map \u2014 Full Dublin Network", "desc": "All 67 Red and Green Line stops across Greater Dublin from Saggart & Tallaght to Bride's Glen.", "w": 2064, "h": 2752, "size": "3.0 MB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "ipad-pro-13/09_stations_directory.png", "filename": "09_stations_directory.png", "title": "Stations Directory & iCloud Favourites", "desc": "Automatic Closest/Other Line shortcuts, iCloud-synced Favourites, Recently Viewed, and line lists.", "w": 2064, "h": 2752, "size": "293 KB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "ipad-pro-13/10_stations_search.png", "filename": "10_stations_search.png", "title": "Instant Station Search", "desc": "Search all 67 Luas stops by name, short code, or diacritics (e.g. O'Connell stops).", "w": 2064, "h": 2752, "size": "216 KB", "device": "iPad Pro 13-inch (M5)", "slug": "ipad-pro-13", "platform": "ipad"}, {"src": "watch-ultra-49mm/01_watch_live_green.png", "filename": "01_watch_live_green.png", "title": "Watch \u2014 Live Green Line", "desc": "Glanceable Inbound & Outbound departures at St. Stephen's Green with green route gradient.", "w": 422, "h": 514, "size": "75 KB", "device": "Apple Watch Ultra 4 (49mm)", "slug": "watch-ultra-49mm", "platform": "watchos"}, {"src": "watch-ultra-49mm/02_watch_direction_filtered.png", "filename": "02_watch_direction_filtered.png", "title": "Watch \u2014 Single-Direction Filter", "desc": "Filtered Inbound-only timetable with direction toggle and synced Favourite heart.", "w": 422, "h": 514, "size": "66 KB", "device": "Apple Watch Ultra 4 (49mm)", "slug": "watch-ultra-49mm", "platform": "watchos"}, {"src": "watch-ultra-49mm/03_watch_line_stations.png", "filename": "03_watch_line_stations.png", "title": "Watch \u2014 Vertical Line Switcher", "desc": "Swipe vertically to jump straight to any stop on the current Luas line.", "w": 422, "h": 514, "size": "81 KB", "device": "Apple Watch Ultra 4 (49mm)", "slug": "watch-ultra-49mm", "platform": "watchos"}, {"src": "watch-ultra-49mm/04_watch_sidebar.png", "filename": "04_watch_sidebar.png", "title": "Watch \u2014 Favourites & Nearby Sidebar", "desc": "Quick access to iCloud-synced Favourites, Closest Station, and Red/Green Line browsers.", "w": 422, "h": 514, "size": "71 KB", "device": "Apple Watch Ultra 4 (49mm)", "slug": "watch-ultra-49mm", "platform": "watchos"}, {"src": "watch-ultra-49mm/05_watch_live_red.png", "filename": "05_watch_live_red.png", "title": "Watch \u2014 Live Red Line", "desc": "Real-time Red Line departures with glowing red route gradient and overflow indicator.", "w": 422, "h": 514, "size": "64 KB", "device": "Apple Watch Ultra 4 (49mm)", "slug": "watch-ultra-49mm", "platform": "watchos"}, {"src": "watch-series-12-46mm/01_watch_live_green.png", "filename": "01_watch_live_green.png", "title": "Watch \u2014 Live Green Line", "desc": "Glanceable Inbound & Outbound departures at St. Stephen's Green with green route gradient.", "w": 416, "h": 496, "size": "70 KB", "device": "Apple Watch Series 12 (46mm)", "slug": "watch-series-12-46mm", "platform": "watchos"}, {"src": "watch-series-12-46mm/02_watch_direction_filtered.png", "filename": "02_watch_direction_filtered.png", "title": "Watch \u2014 Single-Direction Filter", "desc": "Filtered Inbound-only timetable with direction toggle and synced Favourite heart.", "w": 416, "h": 496, "size": "64 KB", "device": "Apple Watch Series 12 (46mm)", "slug": "watch-series-12-46mm", "platform": "watchos"}, {"src": "watch-series-12-46mm/03_watch_line_stations.png", "filename": "03_watch_line_stations.png", "title": "Watch \u2014 Vertical Line Switcher", "desc": "Swipe vertically to jump straight to any stop on the current Luas line.", "w": 416, "h": 496, "size": "82 KB", "device": "Apple Watch Series 12 (46mm)", "slug": "watch-series-12-46mm", "platform": "watchos"}, {"src": "watch-series-12-46mm/04_watch_sidebar.png", "filename": "04_watch_sidebar.png", "title": "Watch \u2014 Favourites & Nearby Sidebar", "desc": "Quick access to iCloud-synced Favourites, Closest Station, and Red/Green Line browsers.", "w": 416, "h": 496, "size": "69 KB", "device": "Apple Watch Series 12 (46mm)", "slug": "watch-series-12-46mm", "platform": "watchos"}, {"src": "watch-series-12-46mm/05_watch_live_red.png", "filename": "05_watch_live_red.png", "title": "Watch \u2014 Live Red Line", "desc": "Real-time Red Line departures with glowing red route gradient and overflow indicator.", "w": 416, "h": 496, "size": "64 KB", "device": "Apple Watch Series 12 (46mm)", "slug": "watch-series-12-46mm", "platform": "watchos"}, {"src": "watch-series-12-42mm/01_watch_live_green.png", "filename": "01_watch_live_green.png", "title": "Watch \u2014 Live Green Line", "desc": "Glanceable Inbound & Outbound departures at St. Stephen's Green with green route gradient.", "w": 374, "h": 446, "size": "63 KB", "device": "Apple Watch Series 12 (42mm)", "slug": "watch-series-12-42mm", "platform": "watchos"}, {"src": "watch-series-12-42mm/02_watch_direction_filtered.png", "filename": "02_watch_direction_filtered.png", "title": "Watch \u2014 Single-Direction Filter", "desc": "Filtered Inbound-only timetable with direction toggle and synced Favourite heart.", "w": 374, "h": 446, "size": "56 KB", "device": "Apple Watch Series 12 (42mm)", "slug": "watch-series-12-42mm", "platform": "watchos"}, {"src": "watch-series-12-42mm/03_watch_line_stations.png", "filename": "03_watch_line_stations.png", "title": "Watch \u2014 Vertical Line Switcher", "desc": "Swipe vertically to jump straight to any stop on the current Luas line.", "w": 374, "h": 446, "size": "70 KB", "device": "Apple Watch Series 12 (42mm)", "slug": "watch-series-12-42mm", "platform": "watchos"}, {"src": "watch-series-12-42mm/04_watch_sidebar.png", "filename": "04_watch_sidebar.png", "title": "Watch \u2014 Favourites & Nearby Sidebar", "desc": "Quick access to iCloud-synced Favourites, Closest Station, and Red/Green Line browsers.", "w": 374, "h": 446, "size": "55 KB", "device": "Apple Watch Series 12 (42mm)", "slug": "watch-series-12-42mm", "platform": "watchos"}, {"src": "watch-series-12-42mm/05_watch_live_red.png", "filename": "05_watch_live_red.png", "title": "Watch \u2014 Live Red Line", "desc": "Real-time Red Line departures with glowing red route gradient and overflow indicator.", "w": 374, "h": 446, "size": "56 KB", "device": "Apple Watch Series 12 (42mm)", "slug": "watch-series-12-42mm", "platform": "watchos"}];
+    let currentIdx = 0;
+
+    function openLightbox(index) {
+      currentIdx = index;
+      renderLightbox();
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+    function stepLightbox(delta) {
+      currentIdx = (currentIdx + delta + ITEMS.length) % ITEMS.length;
+      renderLightbox();
+    }
+    function renderLightbox() {
+      const it = ITEMS[currentIdx];
+      document.getElementById("lb-img").src = it.src;
+      document.getElementById("lb-img").alt = it.device + " - " + it.title;
+      document.getElementById("lb-title").textContent = it.device + " — " + it.title + " (" + it.w + "×" + it.h + " px)";
+      document.getElementById("lb-desc").textContent = it.desc;
+      document.getElementById("lb-dl").href = it.src;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("lightbox");
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowRight") stepLightbox(1);
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = btn.dataset.filter;
+        document.querySelectorAll(".device-section").forEach((sec) => {
+          sec.classList.toggle("hidden", f !== "all" && sec.dataset.platform !== f);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
