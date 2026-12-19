@@ -1,0 +1,272 @@
+{
+  "iphone-18-pro-max/01_onboarding_welcome.png": {
+    "bezel_file": "iPhone 17 Pro - Silver - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Silver",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro-max/02_onboarding_stations.png": {
+    "bezel_file": "iPhone 17 Pro - Deep Blue - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Deep Blue",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro-max/03_live_red_heuston.png": {
+    "bezel_file": "iPhone 17 Pro - Cosmic Orange - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Cosmic Orange",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro-max/04_live_green_closest.png": {
+    "bezel_file": "iPhone 17 Pro - Silver - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Silver",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro-max/05_leave_now_reminder.png": {
+    "bezel_file": "iPhone 17 Pro - Deep Blue - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Deep Blue",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro-max/06_map_station_preview.png": {
+    "bezel_file": "iPhone 17 Pro - Deep Blue - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Deep Blue",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro-max/07_map_city_centre.png": {
+    "bezel_file": "iPhone 17 Pro - Silver - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Silver",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro-max/08_map_dublin_network.png": {
+    "bezel_file": "iPhone 17 Pro - Cosmic Orange - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Cosmic Orange",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro-max/09_stations_directory.png": {
+    "bezel_file": "iPhone 17 Pro - Silver - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Silver",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro-max/10_stations_search.png": {
+    "bezel_file": "iPhone 17 Pro - Cosmic Orange - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Cosmic Orange",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/01_onboarding_welcome.png": {
+    "bezel_file": "iPhone 17 Pro - Deep Blue - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Deep Blue",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/02_onboarding_stations.png": {
+    "bezel_file": "iPhone 17 Pro - Cosmic Orange - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Cosmic Orange",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/03_live_red_heuston.png": {
+    "bezel_file": "iPhone 17 Pro - Silver - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Silver",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/04_live_green_closest.png": {
+    "bezel_file": "iPhone 17 Pro - Deep Blue - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Deep Blue",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/05_leave_now_reminder.png": {
+    "bezel_file": "iPhone 17 Pro - Cosmic Orange - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Cosmic Orange",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/06_map_station_preview.png": {
+    "bezel_file": "iPhone 17 Pro - Silver - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Silver",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/07_map_city_centre.png": {
+    "bezel_file": "iPhone 17 Pro - Cosmic Orange - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Cosmic Orange",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/08_map_dublin_network.png": {
+    "bezel_file": "iPhone 17 Pro - Deep Blue - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Deep Blue",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/09_stations_directory.png": {
+    "bezel_file": "iPhone 17 Pro - Cosmic Orange - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Cosmic Orange",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "iphone-18-pro/10_stations_search.png": {
+    "bezel_file": "iPhone 17 Pro - Silver - Portrait.png",
+    "bezel_label": "iPhone 17 Pro \u00b7 Silver",
+    "framed_w": 1350,
+    "framed_h": 2760
+  },
+  "ipad-pro-13/01_onboarding_welcome.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "ipad-pro-13/02_onboarding_stations.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "ipad-pro-13/03_live_red_heuston.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "ipad-pro-13/04_live_green_closest.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "ipad-pro-13/05_leave_now_reminder.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "ipad-pro-13/06_map_station_preview.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "ipad-pro-13/07_map_city_centre.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "ipad-pro-13/08_map_dublin_network.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "ipad-pro-13/09_stations_directory.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "ipad-pro-13/10_stations_search.png": {
+    "bezel_file": "iPad Pro 11 - M4 - Space Gray - Portrait.png",
+    "bezel_label": "iPad Pro \u00b7 Space Gray",
+    "framed_w": 1880,
+    "framed_h": 2640
+  },
+  "watch-ultra-49mm/01_watch_live_green.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Titanium Gold + Magnetic Link Sage Gray.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Titanium Gold + Sage Gray",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-ultra-49mm/02_watch_direction_filtered.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Aluminum Rose Gold + Sport Loop Purple Fog.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Rose Gold + Purple Fog",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-ultra-49mm/03_watch_line_stations.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Titanium Gold + Magnetic Link Sage Gray.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Titanium Gold + Sage Gray",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-ultra-49mm/04_watch_sidebar.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Aluminum Rose Gold + Sport Loop Purple Fog.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Rose Gold + Purple Fog",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-ultra-49mm/05_watch_live_red.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Titanium Gold + Magnetic Link Sage Gray.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Titanium Gold + Sage Gray",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-46mm/01_watch_live_green.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Aluminum Rose Gold + Sport Loop Purple Fog.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Rose Gold + Purple Fog",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-46mm/02_watch_direction_filtered.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Titanium Gold + Magnetic Link Sage Gray.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Titanium Gold + Sage Gray",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-46mm/03_watch_line_stations.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Aluminum Rose Gold + Sport Loop Purple Fog.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Rose Gold + Purple Fog",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-46mm/04_watch_sidebar.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Titanium Gold + Magnetic Link Sage Gray.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Titanium Gold + Sage Gray",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-46mm/05_watch_live_red.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Aluminum Rose Gold + Sport Loop Purple Fog.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Rose Gold + Purple Fog",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-42mm/01_watch_live_green.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Titanium Gold + Magnetic Link Sage Gray.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Titanium Gold + Sage Gray",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-42mm/02_watch_direction_filtered.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Aluminum Rose Gold + Sport Loop Purple Fog.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Rose Gold + Purple Fog",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-42mm/03_watch_line_stations.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Titanium Gold + Magnetic Link Sage Gray.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Titanium Gold + Sage Gray",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-42mm/04_watch_sidebar.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Aluminum Rose Gold + Sport Loop Purple Fog.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Rose Gold + Purple Fog",
+    "framed_w": 560,
+    "framed_h": 880
+  },
+  "watch-series-12-42mm/05_watch_live_red.png": {
+    "bezel_file": "Apple Watch S11 - 46mm - Titanium Gold + Magnetic Link Sage Gray.png",
+    "bezel_label": "Apple Watch S11 46mm \u00b7 Titanium Gold + Sage Gray",
+    "framed_w": 560,
+    "framed_h": 880
+  }
+}
