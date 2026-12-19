@@ -43,8 +43,9 @@ final class LuasWatchiOSUITests: XCTestCase {
       sleep(2)
     }
 
-    // 1. Live Tab should load
-    XCTAssertTrue(app.navigationBars["Live Departures"].waitForExistence(timeout: 8))
+    // 1. Live Tab should load (title shows "<Station> · Live" or "Live Departures")
+    let liveNavBar = app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS 'Live'")).firstMatch
+    XCTAssertTrue(liveNavBar.waitForExistence(timeout: 8))
 
     // Tap "Nearest" if shown so we view St. Stephen's Green (two-way stop)
     let nearestButton = app.buttons["Nearest"]
@@ -98,7 +99,7 @@ final class LuasWatchiOSUITests: XCTestCase {
       if heustonButton.waitForExistence(timeout: 3) {
         heustonButton.tap()
         sleep(3)
-        XCTAssertTrue(app.navigationBars["Live Departures"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Heuston · Live"].waitForExistence(timeout: 5))
         attachScreenshot(name: "05_Live_Red_Line_Heuston", app: app)
       }
     }

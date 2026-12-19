@@ -91,6 +91,13 @@ struct LiveBoardScreen: View {
 
   private static let scrollTopID = "liveBoardTop"
 
+  private var navigationBarTitle: String {
+    if let station = activeStation {
+      return "\(station.name) · Live"
+    }
+    return "Live Departures"
+  }
+
   var body: some View {
     NavigationStack {
       ScrollViewReader { scrollProxy in
@@ -158,7 +165,7 @@ struct LiveBoardScreen: View {
           hapticCount += 1
           await onRefresh()
         }
-        .navigationTitle("Live Departures")
+        .navigationTitle(navigationBarTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(LEDTheme.appBackground, for: .navigationBar)
         .toolbarTitleMenu {
