@@ -77,4 +77,27 @@ final class LuasWatch_Watch_AppTests: XCTestCase {
     let station = try context.direction(for: "RAN").first!
     XCTAssertEqual(station.direction, .outbound)
   }
+
+  func testDeduplicateFavouritesKeepsEarliestAndToggleRemovesAll() throws {
+    let earliest = FavouriteStation(shortCode: "CAB")
+    earliest.dateAdded = Date(timeIntervalSince1970: 1_000)
+    let dup1 = FavouriteStation(shortCode: "CAB")
+    dup1.dateAdded = Date(timeIntervalSince1970: 2_000)
+    let dup2 = FavouriteStation(shortCode: "CAB")
+    dup2.dateAdded = Date(timeIntervalSince1970: 3_000)
+
+    context.insert(earliest)
+    context.insert(dup1)
+    context.insert(dup2)
+    try context.save()
+
+    XCTAssertEqual(context.deduplicateFavourites(), 2)
+    XCTAssertEqual(context.favouriteStations(shortCode: "CAB").count, 1)
+    XCTAssertEqual(context.favouriteStation(shortCode: "CAB")?.dateAdded, Date(timeIntervalSince1970: 1_000))
+
+    context.insert(FavouriteStation(shortCode: "CAB"))
+    try context.save()
+    context.toggleFavouriteStation(shortCode: "CAB")
+    XCTAssertFalse(context.doesFavouriteStationExist(shortCode: "CAB"))
+  }
 }

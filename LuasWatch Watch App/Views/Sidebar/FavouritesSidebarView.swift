@@ -21,11 +21,16 @@ struct FavouritesSidebarView {
 
 extension FavouritesSidebarView: View {
 
+  private var uniqueFavouriteStations: [FavouriteStation] {
+    var seen = Set<String>()
+    return favouriteStations.filter { seen.insert($0.shortCode).inserted }
+  }
+
   var body: some View {
 
-    if !favouriteStations.isEmpty {
+    if !uniqueFavouriteStations.isEmpty {
 
-      ForEach(favouriteStations) { station in
+      ForEach(uniqueFavouriteStations) { station in
 
         let station =
           Self.trainStations.station(shortCode: station.shortCode)
@@ -41,9 +46,9 @@ extension FavouritesSidebarView: View {
       }.onDelete(perform: { indexSet in
 
         if let index = indexSet.first,
-          let item = favouriteStations[safe: index]
+          let item = uniqueFavouriteStations[safe: index]
         {
-          modelContext.delete(item)
+          modelContext.deleteAllFavouriteStations(shortCode: item.shortCode)
         }
       })
 

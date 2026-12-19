@@ -10,8 +10,8 @@ import SwiftData
 @Model
 final class StationDirection: CustomDebugStringConvertible {
 
-  var shortCode: StationShortCode
-  var direction: Direction
+  var shortCode: StationShortCode = ""
+  var direction: Direction = Direction.both
 
   init(shortCode: StationShortCode, direction: Direction) {
     self.shortCode = shortCode
