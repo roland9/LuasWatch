@@ -68,3 +68,6 @@ fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
 fastlane/AuthKey_*.p8
+
+# Apple Design Resources device bezels (licensed separately from Apple)
+apple_bezels/
