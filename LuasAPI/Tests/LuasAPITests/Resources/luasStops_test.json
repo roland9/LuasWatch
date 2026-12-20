@@ -40,19 +40,19 @@
 	{"stationIdShort": "LUAS70", "stationId": "gen:57102:3587:1", "shortCode": "CAB", "route": "Green", "name": "Cabra", "lat": 53.3643367750274, "long": -6.28196929164465},
 	{"stationIdShort": "LUAS69", "stationId": "gen:57102:3586:1", "shortCode": "PHI", "route": "Green", "name": "Phibsborough", "lat": 53.3603735102972, "long": -6.2788833745237},
 	{"stationIdShort": "LUAS68", "stationId": "gen:57102:3585:1", "shortCode": "GRA", "route": "Green", "name": "Grangegorman", "lat": 53.3571964802048, "long": -6.27734377414817},
-	{"stationIdShort": "LUAS67", "stationId": "gen:57102:3584:1", "shortCode": "BRD", "route": "Green", "name": "Broadstone - DIT", "lat": 53.3540707527996, "long": -6.27375924291229},
+	{"stationIdShort": "LUAS67", "stationId": "gen:57102:3584:1", "shortCode": "BRD", "route": "Green", "name": "Broadstone - University", "lat": 53.3540707527996, "long": -6.27375924291229},
 	{"stationIdShort": "LUAS66", "stationId": "gen:57102:3577:1", "shortCode": "DOM", "route": "Green", "name": "Dominick", "lat": 53.3513451173962, "long": -6.265547356884},
 
 	{"stationIdShort": "LUAS65", "stationId": "gen:57102:3573:1", "shortCode": "PAR", "route": "Green", "name": "Parnell", "lat": 53.3531052634032, "long": -6.26050348365009, "type": "oneway"},
 	{"stationIdShort": "LUAS62", "stationId": "gen:57102:3575:1", "shortCode": "MAR", "route": "Green", "name": "Marlborough", "lat": 53.3492448734525, "long": -6.25773158174389, "type": "oneway"},
-	{"stationIdShort": "LUAS60", "stationId": "gen:57102:3576:1", "shortCode": "TRY", "route": "Green", "name": "Trinity Luas Stop", "lat": 53.3452797501246, "long": -6.25825374630148, "type": "oneway"},
+	{"stationIdShort": "LUAS60", "stationId": "gen:57102:3576:1", "shortCode": "TRY", "route": "Green", "name": "Trinity", "lat": 53.3452797501246, "long": -6.25825374630148, "type": "oneway"},
 
-	{"stationIdShort": "LUAS64", "stationId": "gen:57102:3571:1", "shortCode": "OUP", "route": "Green", "name": "O'Connell Upper", "lat": 53.3516119242553, "long": -6.26102997364648, "type": "oneway"},
+	{"stationIdShort": "LUAS64", "stationId": "gen:57102:3571:1", "shortCode": "OUP", "route": "Green", "name": "O'Connell - Upper", "lat": 53.3516119242553, "long": -6.26102997364648, "type": "oneway"},
 	{"stationIdShort": "LUAS63", "stationId": "gen:57102:3570:1", "shortCode": "OGP", "route": "Green", "name": "O'Connell - GPO", "lat": 53.3488448095802, "long": -6.25988086113834, "type": "oneway"},
 	{"stationIdShort": "LUAS61", "stationId": "gen:57102:3569:1", "shortCode": "WES", "route": "Green", "name": "Westmoreland", "lat": 53.3463598738878, "long": -6.25897573265942, "type": "oneway"},
 
 	{"stationIdShort": "LUAS59", "stationId": "gen:57102:3567:1", "shortCode": "DAW", "route": "Green", "name": "Dawson", "lat": 53.3421747760092, "long": -6.25797481079348},
-	{"stationIdShort": "LUAS24", "stationId": "822GA00058", "shortCode": "STS", "route": "Green", "name": "St.Stephen's Green", "lat": 53.339128708973, "long": -6.26111748798404},
+	{"stationIdShort": "LUAS24", "stationId": "822GA00058", "shortCode": "STS", "route": "Green", "name": "St. Stephen's Green", "lat": 53.339128708973, "long": -6.26111748798404},
 	{"stationIdShort": "LUAS25", "stationId": "822GA00440", "shortCode": "HAR", "route": "Green", "name": "Harcourt", "lat": 53.3336246192981, "long": -6.26273785213714},
 	{"stationIdShort": "LUAS26", "stationId": "822GA00070", "shortCode": "CHA", "route": "Green", "name": "Charlemont", "lat": 53.3306152452483, "long": -6.25853598870766},
 	{"stationIdShort": "LUAS27", "stationId": "822GA00074", "shortCode": "RAN", "route": "Green", "name": "Ranelagh", "lat": 53.326139822635, "long": -6.25612105038534},
@@ -73,5 +73,5 @@
 	{"stationIdShort": "LUAS44", "stationId": "825GA00325", "shortCode": "CCK", "route": "Green", "name": "Carrickmines", "lat": 53.2543609054348, "long": -6.17160341902405},
 	{"stationIdShort": "LUAS46", "stationId": "825GA00329", "shortCode": "LAU", "route": "Green", "name": "Laughanstown", "lat": 53.2505997126709, "long": -6.15500876900899},
 	{"stationIdShort": "LUAS47", "stationId": "825GA00332", "shortCode": "CHE", "route": "Green", "name": "Cherrywood", "lat": 53.2453444110287, "long": -6.14592931488556},
-	{"stationIdShort": "LUAS48", "stationId": "825GA00335", "shortCode": "BRI", "route": "Green", "name": "Bride's Glen", "lat": 53.2418708352915, "long": -6.14278309230559, "type": "terminal"}
+	{"stationIdShort": "LUAS48", "stationId": "825GA00335", "shortCode": "BRI", "route": "Green", "name": "Brides Glen", "lat": 53.2418708352915, "long": -6.14278309230559, "type": "terminal"}
 ]}
