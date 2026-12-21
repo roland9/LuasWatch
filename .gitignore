@@ -67,7 +67,14 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
-fastlane/AuthKey_*.p8
+
+# Signing, secrets, and local environment config
+LocalSigning.xcconfig
+*.p8
+*.p12
+*.mobileprovision
+.env
+.env.*
 
 # Apple Design Resources device bezels (licensed separately from Apple)
 apple_bezels/

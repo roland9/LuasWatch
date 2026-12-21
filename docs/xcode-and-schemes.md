@@ -54,6 +54,19 @@ Key `Info.plist` entries:
 
 ---
 
+## Local Signing Configuration
+
+Simulator builds and CI tests do not require an Apple Developer Team ID. To build for a physical device or archive for TestFlight locally, copy [`LocalSigning.xcconfig.example`](../LocalSigning.xcconfig.example) to `LocalSigning.xcconfig` (gitignored) and set `DEVELOPMENT_TEAM`:
+
+```sh
+cp LocalSigning.xcconfig.example LocalSigning.xcconfig
+# Edit LocalSigning.xcconfig and set DEVELOPMENT_TEAM = <YOUR_TEAM_ID>
+```
+
+`LuasWatch.xcodeproj` includes `LocalSigning.xcconfig` optionally via [`Signing.xcconfig`](../Signing.xcconfig) (`#include?`), so fresh clones and CI runners build cleanly when `LocalSigning.xcconfig` is absent.
+
+---
+
 ## Release Automation (Fastlane)
 
 Release lanes are defined in [`fastlane/Fastfile`](../fastlane/Fastfile) with Ruby pinned to `3.4.4` in [`.ruby-version`](../.ruby-version) and gems locked in [`Gemfile.lock`](../Gemfile.lock):
@@ -64,7 +77,12 @@ Release lanes are defined in [`fastlane/Fastfile`](../fastlane/Fastfile) with Ru
 | `beta` | `bundle exec fastlane ios beta` | Legacy watchOS-only TestFlight upload using the `LuasWatch` scheme (`generic/platform=watchOS`) |
 | `test` | `bundle exec fastlane ios test` | Legacy Fastlane test lane referencing the pre-SPM `LuasKitTests` scheme (superseded by `.github/workflows/ios.yml`) |
 
-Required environment variables for TestFlight uploads (using the `.p8` key stored in `fastlane/`):
+Required environment variables for TestFlight uploads (using the gitignored `.p8` key stored in `fastlane/`):
 - `TESTFLIGHT_KEY_ID`
-- `TESTFLIGHT_ISSUER_ID`
+- `TESTFLIGHT_KEY_ISSUER_ID`
 - `TESTFLIGHT_KEY_FILENAME`
+
+Optional Fastlane [`Appfile`](../fastlane/Appfile) environment variables (if not using API key auth alone):
+- `FASTLANE_USER` (Apple ID email)
+- `FASTLANE_ITC_TEAM_ID` (App Store Connect Team ID)
+- `FASTLANE_TEAM_ID` (Developer Portal Team ID)

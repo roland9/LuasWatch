@@ -1,0 +1,3 @@
+// Local Apple Developer signing overrides (gitignored).
+// Copy LocalSigning.xcconfig.example to LocalSigning.xcconfig and set DEVELOPMENT_TEAM.
+#include? "LocalSigning.xcconfig"
