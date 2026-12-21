@@ -1,0 +1,2 @@
+// Copy this file to LocalSigning.xcconfig (gitignored) to enable device and TestFlight signing.
+DEVELOPMENT_TEAM = YOUR_APPLE_TEAM_ID
