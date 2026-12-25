@@ -237,8 +237,8 @@ struct LiveBoardScreen: View {
 
       // Full-width station title (fits even 19-char stops like "Leopardstown Valley" cleanly)
       Text(station.name)
-        .font(.system(size: 26, weight: .bold, design: .rounded))
-        .foregroundStyle(.white)
+        .font(.system(size: 30, weight: .bold, design: .rounded))
+        .foregroundStyle(.yellow)
         .lineLimit(2)
         .minimumScaleFactor(0.78)
         .fixedSize(horizontal: false, vertical: true)
