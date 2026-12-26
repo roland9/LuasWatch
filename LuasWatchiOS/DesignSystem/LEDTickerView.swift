@@ -115,6 +115,7 @@ struct LEDTickerView: View {
       withAnimation(
         .linear(duration: duration)
           .delay(0.4)
+        // next version TODO: scroll continuously, not back/forth
           .repeatForever(autoreverses: true)
       ) {
         offset = -distance

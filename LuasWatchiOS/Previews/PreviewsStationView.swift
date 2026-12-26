@@ -20,6 +20,10 @@ import SwiftUI
   makeTabView(AppModel(.foundDueTimes(trainsGreen)), .green)
 }
 
+#Preview("Phibs (with msg)") {
+  makeTabView(AppModel(.foundDueTimes(trainsGreenWithMessage)), .green)
+}
+
 #Preview("1/1") {
   makeTabView(AppModel(.foundDueTimes(trainsRed_1_1)), .red)
 }

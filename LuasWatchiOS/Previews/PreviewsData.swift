@@ -115,6 +115,11 @@ import SwiftUI
     station: stationGreen,
     inbound: [trainGreen3],
     outbound: [trainGreen1, trainGreen2])
+  let trainsGreenWithMessage = TrainsByDirection(
+    station: stationGreen,
+    inbound: [trainGreen3],
+    outbound: [trainGreen1, trainGreen2],
+    message: "Changes to service today, Sat 26 Dec, see news.")
 
   let noTrainsGreen = TrainsByDirection(
     station: stationGreen, inbound: [], outbound: [])
