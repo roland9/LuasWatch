@@ -1,6 +1,7 @@
-Here's what's new in Version 2.2:
+LuasWatch has helped Dublin commuters catch their tram on Apple Watch since 2019. 
 
-* fix a layout bug where the bottom buttons were moving when the time table height changed
-* internal restructuring: use Swift Packages (instead of frameworks)
+Version 3.0 launches a completely redesigned iOS app built for iPhone users — with an authentic amber LED departure board, live track map, walking catchability hints, and smart “Leave Now” reminders.
 
-Based on user feedback, the next major release 3.0 will support iOS!
+* Fast switching & 67-stop directory
+* Interactive network map 
+* Walking time & leave now alerts

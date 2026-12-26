@@ -1,9 +1,19 @@
-LuasWatch is your ultimate companion for keeping track of Luas departure times directly from your Apple Watch. Never miss your tram again with real-time departure information from the closest Luas stations in Dublin, Ireland. Whether you're a daily commuter or an occasional traveler, LuasWatch ensures you're always on time.
+LuasWatch has helped Dublin commuters catch their tram on Apple Watch since 2019. Now with a completely redesigned iOS app built for iPhone users.
 
-Key Features:
+* LuasWatch began as a focused, standalone Apple Watch app and continues to work independently on watchOS — now seamlessly paired with the new iOS app through your private iCloud account.
+* Watch Face Complications: Add watchOS complications for one-tap access straight from your watch face.
+* Runs Standalone: Leave your phone in your pocket — automatic closest stop, Other Line, Nearby stops, and colour-coded Red & Green boards run right on watchOS.
 
-• Location-Based station finder: LuasWatch utilizes GPS to determine your current location and automatically fetches departure times from the nearest Luas stations.
-• Real-Time Departure Information: Stay updated with precise departure times for inbound and outbound trams, ensuring you're always aware of when the next Luas is arriving.
-• Favorites: Quickly save your most frequently used stations as favorites for quick access to departure times.
-• User-Friendly Interface: Designed with simplicity and efficiency in mind, LuasWatch provides a seamless user experience tailored for the Apple Watch.
-• Complication Support: Launch LuasWatch directly from your watch face with watchOS complications.
+FAST SWITCHING & 67-STOP DIRECTORY - Every stop, favourite, and interchange one tap away.
+* Whether you’re changing lines in the city centre or checking your regular morning stop, LuasWatch puts your favourite and nearby stations front and centre without nested menus.
+* Quick-Switch Rail & Closest Other Line: Jump between Nearest and saved Favourites at the top of the Live board, or hop instantly between Green and Red Line stops.
+
+INTERACTIVE NETWORK MAP - Explore every stop and track curve across Dublin.
+* LuasWatch shows a map with all Green and Red line stops.
+* Live pin previews: Tap any of the 67 stops for an instant mini-board without leaving the map.
+
+WALKING TIME & LEAVE NOW ALERTS - Know which tram you can catch — and when to head out.
+* LuasWatch compares live tram departures against your real-time walking distance to the platform. Trams leaving sooner than you can walk there automatically dim on the LED board so your eyes go straight to the ones you can make.
+* Tap any upcoming tram: Schedule a local “Leave Now” alert based on your estimated walk time plus a 2-minute buffer, or choose from a list of presets.
+
+No trackers. No analytics. 100% open source.
