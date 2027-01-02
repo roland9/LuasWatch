@@ -5,6 +5,8 @@
 
 import CoreLocation
 import LuasAPI
+import LuasApp
+import UserNotifications
 import SwiftData
 import XCTest
 
@@ -339,5 +341,139 @@ final class LuasWatchiOSTests: XCTestCase {
     let removed = context.deduplicateDirections()
     XCTAssertEqual(removed, 1)
     XCTAssertEqual(try context.direction(for: "CAB").count, 1)
+  }
+}
+
+
+@MainActor
+private final class FakeNotifications: ReminderNotifications {
+  var requests: [String: UNNotificationRequest] = [:]
+  var time = Date(timeIntervalSince1970: 1_800_000_000)
+  var authorizationDelay: TimeInterval = 0
+  var failSubmission = false
+
+  func authorize() async throws -> Bool {
+    time.addTimeInterval(authorizationDelay)
+    return true
+  }
+
+  func pending() async -> [UNNotificationRequest] { Array(requests.values) }
+
+  func submit(_ request: UNNotificationRequest) async throws {
+    if failSubmission { throw ReminderFailure.scheduling }
+    requests[request.identifier] = request
+  }
+
+  func remove(_ ids: [String]) {
+    for id in ids { requests[id] = nil }
+  }
+}
+
+extension LuasWatchiOSTests {
+  @MainActor
+  func testReminderUsesForecastTimeThroughPermissionDelay() async throws {
+    let center = FakeNotifications()
+    let manager = DepartureReminderManager(center: center, now: { center.time })
+    let draft = ReminderDraft(
+      station: try XCTUnwrap(TrainStations().station(shortCode: "HEU")),
+      train: Train(destination: "Tallaght", direction: "Outbound", dueTime: "5"),
+      departureDate: center.time.addingTimeInterval(300), walkMinutes: nil)
+    let option = try XCTUnwrap(DepartureReminderManager.leadOptions(dueMinutes: 5, walkMinutes: nil).first)
+    center.time.addTimeInterval(60)
+    center.authorizationDelay = 30
+    try await manager.scheduleReminder(draft: draft, option: option)
+    let trigger = try XCTUnwrap(center.requests.values.first?.trigger as? UNTimeIntervalNotificationTrigger)
+    XCTAssertEqual(trigger.timeInterval, 30)
+    do {
+      try await manager.scheduleReminder(draft: draft, option: option)
+      XCTFail("Expired alert was accepted")
+    } catch ReminderFailure.expired {}
+    XCTAssertEqual(center.requests.count, 1)
+  }
+
+  @MainActor
+  func testReminderRestoresReplacesAndCancels() async throws {
+    let center = FakeNotifications()
+    let manager = DepartureReminderManager(center: center, now: { center.time })
+    let draft = ReminderDraft(
+      station: try XCTUnwrap(TrainStations().station(shortCode: "HEU")),
+      train: Train(destination: "Tallaght", direction: "Outbound", dueTime: "8"),
+      departureDate: center.time.addingTimeInterval(480), walkMinutes: nil)
+    let options = DepartureReminderManager.leadOptions(dueMinutes: 8, walkMinutes: nil)
+    try await manager.scheduleReminder(draft: draft, option: options[0])
+    let restored = DepartureReminderManager(center: center, now: { center.time })
+    await restored.restorePendingReminder()
+    XCTAssertEqual(restored.activeReminder, manager.activeReminder)
+    center.failSubmission = true
+    do {
+      try await restored.scheduleReminder(draft: draft, option: options[1])
+      XCTFail("Expected failure")
+    } catch ReminderFailure.scheduling {}
+    XCTAssertEqual(center.requests.count, 1)
+    XCTAssertEqual(restored.activeReminder, manager.activeReminder)
+    center.failSubmission = false
+    try await restored.scheduleReminder(draft: draft, option: options[1])
+    XCTAssertEqual(center.requests.count, 1)
+    XCTAssertEqual(restored.activeReminder?.leadMinutes, options[1].leadMinutes)
+    restored.cancelActiveReminder()
+    XCTAssertTrue(center.requests.isEmpty)
+    XCTAssertNil(restored.activeReminder)
+  }
+}
+
+private actor DelayedForecastSession: URLSessionLoading {
+  private var first: CheckedContinuation<Data, Error>?
+  let started = XCTestExpectation(description: "First request suspended")
+
+  func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+    if first == nil {
+      let data: Data = try await withCheckedThrowingContinuation { continuation in
+        first = continuation
+        started.fulfill()
+      }
+      return (data, URLResponse())
+    }
+    return (forecast(minutes: 4), URLResponse())
+  }
+
+  private func forecast(minutes: Int) -> Data {
+    Data("<stopInfo><direction name='Inbound'><tram destination='Connolly' dueMins='\(minutes)'/></direction></stopInfo>".utf8)
+  }
+
+  func finishFirst(failing: Bool) {
+    if failing {
+      first?.resume(throwing: URLError(.timedOut))
+    } else {
+      first?.resume(returning: forecast(minutes: 9))
+    }
+    first = nil
+  }
+}
+
+extension LuasWatchiOSTests {
+  @MainActor
+  func testLateForecastCannotOverwriteNewerResultOrClearCache() async throws {
+    let station = try XCTUnwrap(TrainStations().station(shortCode: "HEU"))
+    for failing in [false, true] {
+      let session = DelayedForecastSession()
+      let model = AppModel(.idle)
+      let status = LiveFeedStatus()
+      let coordinator = Coordinator(
+        appModel: model, location: Location(), feedStatus: status,
+        locationStatus: LocationStatusModel(), api: LuasAPI(session: session))
+      let firstID = model.invalidateForecast()
+      let first = Task { await coordinator.fetchDueTimes(for: station, requestID: firstID) }
+      await fulfillment(of: [session.started], timeout: 3)
+      await coordinator.fetchDueTimes(for: station, requestID: model.invalidateForecast())
+      let updated = status.lastUpdated
+      await session.finishFirst(failing: failing)
+      await first.value
+      guard case .foundDueTimes(let forecast) = model.appState else {
+        return XCTFail("The newer board was lost")
+      }
+      XCTAssertEqual(forecast.inbound.first?.dueTime, "4")
+      XCTAssertEqual(coordinator.previouslyLoadedTrains?.trains, forecast)
+      XCTAssertEqual(status.lastUpdated, updated)
+    }
   }
 }

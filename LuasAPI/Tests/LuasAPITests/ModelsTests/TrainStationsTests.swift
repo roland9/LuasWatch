@@ -9,6 +9,22 @@ import Testing
 
 struct TrainStationsTests {
 
+  @Test func automaticStationsRespectServiceArea() throws {
+    let directory = TrainStations()
+    let stop = try #require(directory.station(shortCode: "HEU"))
+    let abroad = CLLocation(latitude: 40.71, longitude: -74.01)
+    for other in [false, true] {
+      #expect(directory.automaticStation(from: abroad, otherLine: other) == nil)
+      #expect(directory.automaticStation(from: stop.location, otherLine: other)?.route == (other ? .green : .red))
+    }
+    let single = TrainStations(stations: [stop])
+    for offset in [0.44, 0.46] {
+      let fix = CLLocation(latitude: stop.location.coordinate.latitude + offset, longitude: stop.location.coordinate.longitude)
+      #expect((single.automaticStation(from: fix, otherLine: false) != nil) == (offset < 0.45))
+    }
+  }
+
+
   @Test func trainStations_initializerLoadsFromBuiltinJSON() async throws {
 
     let stations = TrainStations()

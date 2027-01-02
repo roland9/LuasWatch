@@ -14,7 +14,7 @@ enum StationDistanceHelper {
   /// Beyond this distance, catchability hints aren't useful (user isn't walking to the stop).
   static let maxWalkableDistanceMeters: Double = 2_500.0
   /// Maximum distance from the closest Luas stop to be considered within the Dublin service area.
-  static let dublinAreaRadiusMeters: CLLocationDistance = 50_000.0
+  static let dublinAreaRadiusMeters: CLLocationDistance = TrainStations.serviceRadiusMeters
   /// Popular central stops spanning Green & Red lines for out-of-Dublin / no-GPS quick selection.
   static let popularShortCodes: [String] = ["STS", "OGP", "HEU", "CON", "ABB"]
 

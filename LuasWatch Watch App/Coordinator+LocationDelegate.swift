@@ -12,6 +12,8 @@ extension Coordinator: LocationDelegate {
   func didFail(_ delegateError: LocationDelegateError) {
     logger.error("error \(delegateError)")
 
+    guard appModel.appMode.needsLocation else { return }
+    appModel.invalidateForecast()
     appModel.latestLocation = nil
 
     switch delegateError {
@@ -56,43 +58,21 @@ extension Coordinator: LocationDelegate {
     let allStations = TrainStations()
 
     if let station = appModel.appMode.specificStation {
-      logger.debug(
-        "step 2a: got location now, but user selected specific station before -> use this station now"
-      )
       handle(station)
-
-    } else {
-      logger.debug("step 2b: got location; find closest station (no matter which line)")
-
-      if let closestStation = allStations.closestStation(from: location) {
-
-        if appModel.appMode == .closest {
-          logger.debug("found closest station <\(closestStation.name)>")
-          handle(closestStation)
-        } else if appModel.appMode == .closestOtherLine,
-          let closestOtherLine = allStations.closestStation(
-            from: location, route: closestStation.route.other)
-        {
-          logger.debug("found closest other line station <\(closestOtherLine.name)>")
-          handle(closestOtherLine)
-        } else {
-          assertionFailure("internal error")
-          // this should not happen unless we missed an appMode case;  as fallback let's use the closestStation
-          logger.debug("found closest station <\(closestStation.name)>")
-          handle(closestStation)
-        }
-
-      } else {
-        logger.debug("step 2c: no station found -> user too far away")
-
-        guard appModel.allowStationTabviewUpdates == true else {
-          logger.debug("SidebarView is up -> ignore new location so we don't interfere UI")
-          return
-        }
-
-        updateWithAnimation(to: .errorGettingStationTooFarAway(LuasStrings.tooFarAway))
-      }
+      return
     }
+
+    guard
+      let station = allStations.automaticStation(
+        from: location, otherLine: appModel.appMode == .closestOtherLine
+      )
+    else {
+      appModel.invalidateForecast()
+      appModel.selectedStation = nil
+      updateWithAnimation(to: .errorGettingStationTooFarAway(LuasStrings.tooFarAway))
+      return
+    }
+    handle(station)
   }
 
   internal func handle(
@@ -122,8 +102,9 @@ extension Coordinator: LocationDelegate {
 
     // //////////////////////////////////////////////
     // step 3: get due times from API
-    Task {
-
+    let requestID = appModel.invalidateForecast()
+    Task { @MainActor in
+      guard requestID == appModel.forecastID else { return }
       do {
 
         logger.debug("calling API for station \(closestStation.name) ...")
@@ -132,6 +113,7 @@ extension Coordinator: LocationDelegate {
 
         logger.debug("... got trains \(String(describing: trains))")
 
+        guard requestID == appModel.forecastID else { return }
         previouslyLoadedTrains = (for: closestStation, trains: trains)
         if appModel.allowStationTabviewUpdates {
           updateWithAnimation(to: .foundDueTimes(trains))
@@ -143,6 +125,7 @@ extension Coordinator: LocationDelegate {
 
         logger.error("...caught error \(error.localizedDescription)")
 
+        guard requestID == appModel.forecastID else { return }
         previouslyLoadedTrains = nil
 
         guard appModel.allowStationTabviewUpdates else {

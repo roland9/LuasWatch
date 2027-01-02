@@ -3,6 +3,9 @@
 //  Copyright © 2023 mApps.ie. All rights reserved.
 //
 
+import CoreLocation
+import LuasAPI
+import LuasApp
 import SwiftData
 import XCTest
 
@@ -10,17 +13,37 @@ import XCTest
 
 final class LuasWatch_Watch_AppTests: XCTestCase {
 
+  private var container: ModelContainer!
   var context: ModelContext!
 
   override func setUpWithError() throws {
     let schema = Schema([FavouriteStation.self, StationDirection.self])
-    let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-    let container = try ModelContainer(for: schema, configurations: [config])
+    let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+    container = try ModelContainer(for: schema, configurations: [config])
     context = ModelContext(container)
   }
 
   override func tearDownWithError() throws {
-    // Put teardown code here. This method is called after the invocation of each test method in the class.
+    context = nil
+    container = nil
+  }
+
+  @MainActor
+  func testAutomaticModesRejectDistantLocations() throws {
+    let model = AppModel(.idle)
+    let coordinator = Coordinator(appModel: model, location: Location())
+    let defaults = UserDefaults.standard
+    let previous = defaults.object(forKey: "AppMode")
+    defer { defaults.set(previous, forKey: "AppMode") }
+    for mode in [AppMode.closest, .closestOtherLine] {
+      model.appMode = mode
+      model.selectedStation = TrainStations().station(shortCode: "HEU")
+      coordinator.didGetLocation(CLLocation(latitude: 40.71, longitude: -74.01))
+      XCTAssertNil(model.selectedStation)
+      guard case .errorGettingStationTooFarAway = model.appState else {
+        return XCTFail("Expected the outside Dublin state")
+      }
+    }
   }
 
   func testFavouriteStationDoesNotExist() throws {

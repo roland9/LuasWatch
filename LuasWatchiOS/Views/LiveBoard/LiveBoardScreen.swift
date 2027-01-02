@@ -128,7 +128,7 @@ struct LiveBoardScreen: View {
                     reminderDraft = ReminderDraft(
                       station: station,
                       train: train,
-                      dueMinutes: dueMins,
+                      departureDate: (feedStatus.lastUpdated ?? Date()).addingTimeInterval(Double(dueMins) * 60),
                       walkMinutes: walkMinutes
                     )
                   },
@@ -370,6 +370,7 @@ struct LiveBoardScreen: View {
           hapticCount += 1
           reminderManager.cancelActiveReminder()
         }
+        .disabled(reminderManager.isScheduling)
         .font(.caption.weight(.semibold))
         .foregroundStyle(LEDTheme.ledAlert)
       }

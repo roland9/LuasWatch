@@ -10,6 +10,17 @@ import Testing
 
 struct AppModelTests {
 
+  @Test func forecastIdentityExpiresOnRefreshAndModeChange() {
+    let model = AppModel()
+    let first = model.invalidateForecast()
+    let second = model.invalidateForecast()
+    #expect(first != model.forecastID)
+    #expect(second == model.forecastID)
+    model.appMode = .closestOtherLine
+    #expect(second != model.forecastID)
+  }
+
+
   @Test func appModel_appStateIdleAfterInstantiation() throws {
     let model = AppModel()
     #expect(model.appState == .idle)

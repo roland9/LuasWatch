@@ -6,10 +6,9 @@
 import Foundation
 import LuasAPI
 import Observation
-import OSLog
 import UserNotifications
 
-struct ActiveDepartureReminder: Identifiable, Equatable {
+struct ActiveDepartureReminder: Identifiable, Equatable, Codable {
   let id: String
   let stationShortCode: String
   let stationName: String
@@ -29,21 +28,62 @@ struct ReminderLeadOption: Identifiable, Equatable {
 }
 
 @MainActor
-@Observable
-final class DepartureReminderManager: NSObject {
-  private let center: UNUserNotificationCenter
-  private let logger = Logger(subsystem: "LuasWatchiOS", category: "DepartureReminderManager")
+protocol ReminderNotifications {
+  func authorize() async throws -> Bool
+  func pending() async -> [UNNotificationRequest]
+  func submit(_ request: UNNotificationRequest) async throws
+  func remove(_ ids: [String])
+}
 
-  private(set) var activeReminder: ActiveDepartureReminder?
-  private(set) var permissionDenied: Bool = false
-
-  init(center: UNUserNotificationCenter = .current()) {
-    self.center = center
-    super.init()
-    self.center.delegate = self
+extension UNUserNotificationCenter: ReminderNotifications {
+  func authorize() async throws -> Bool {
+    switch await notificationSettings().authorizationStatus {
+    case .authorized, .provisional, .ephemeral: return true
+    case .notDetermined: return try await requestAuthorization(options: [.alert, .sound])
+    default: return false
+    }
   }
 
-  /// Computes smart lead-time presets for an upcoming tram based on its departure minutes and optional walk time.
+  func pending() async -> [UNNotificationRequest] { await pendingNotificationRequests() }
+  func submit(_ request: UNNotificationRequest) async throws { try await add(request) }
+  func remove(_ ids: [String]) { removePendingNotificationRequests(withIdentifiers: ids) }
+}
+
+enum ReminderFailure: Error {
+  case denied, expired, scheduling
+}
+
+@MainActor
+@Observable
+final class DepartureReminderManager: NSObject {
+  private static let identifier = "luas.reminder.active"
+  private let center: ReminderNotifications
+  private let now: () -> Date
+  private var revision = 0
+  private(set) var activeReminder: ActiveDepartureReminder?
+  private(set) var isScheduling = false
+
+  init(center: ReminderNotifications = UNUserNotificationCenter.current(), now: @escaping () -> Date = Date.init) {
+    self.center = center
+    self.now = now
+    super.init()
+    (center as? UNUserNotificationCenter)?.delegate = self
+  }
+
+  func restorePendingReminder() async {
+    guard !isScheduling else { return }
+    let snapshot = revision
+    let requests = await center.pending()
+    guard revision == snapshot, !isScheduling else { return }
+    activeReminder = requests.compactMap { request -> ActiveDepartureReminder? in
+      guard request.identifier == Self.identifier,
+        let data = request.content.userInfo["reminder"] as? Data,
+        let reminder = try? JSONDecoder().decode(ActiveDepartureReminder.self, from: data),
+        reminder.fireDate > now() else { return nil }
+      return reminder
+    }.first
+  }
+
   static func leadOptions(dueMinutes: Int, walkMinutes: Int?) -> [ReminderLeadOption] {
     guard dueMinutes >= 2 else { return [] }
 
@@ -86,59 +126,46 @@ final class DepartureReminderManager: NSObject {
     return options
   }
 
-  func scheduleReminder(
-    station: TrainStation,
-    train: Train,
-    dueMinutes: Int,
-    option: ReminderLeadOption,
-    now: Date = Date()
-  ) async -> Bool {
-    let granted = await ensureAuthorization()
-    guard granted else {
-      permissionDenied = true
-      return false
+  func scheduleReminder(draft: ReminderDraft, option: ReminderLeadOption) async throws {
+    guard !isScheduling else { throw ReminderFailure.scheduling }
+    isScheduling = true
+    revision += 1
+    defer { isScheduling = false }
+
+    guard try await center.authorize() else { throw ReminderFailure.denied }
+    let legacyIDs = await center.pending().map(\.identifier).filter {
+      $0.hasPrefix("luas.reminder.") && $0 != Self.identifier
     }
-    permissionDenied = false
-
-    // Cancel any existing departure reminder so there's one clean active alert.
-    cancelActiveReminder()
-
-    let fireInterval = TimeInterval(max(15, option.fireInMinutes * 60))
-    let fireDate = now.addingTimeInterval(fireInterval)
-    let departureDate = now.addingTimeInterval(TimeInterval(dueMinutes * 60))
-    let identifier = "luas.reminder.\(station.shortCode).\(UUID().uuidString)"
-
+    let fireDate = draft.departureDate.addingTimeInterval(-Double(option.leadMinutes) * 60)
+    let reminder = ActiveDepartureReminder(
+      id: Self.identifier,
+      stationShortCode: draft.station.shortCode,
+      stationName: draft.station.name,
+      destination: draft.train.destinationDescription,
+      direction: draft.train.direction,
+      estimatedDepartureDate: draft.departureDate,
+      fireDate: fireDate,
+      leadMinutes: option.leadMinutes
+    )
     let content = UNMutableNotificationContent()
-    content.title = "Time to leave for \(station.name)"
-    content.body = "\(train.destinationDescription) tram departs in ~\(option.leadMinutes) min."
+    content.title = "Time to leave for \(reminder.stationName)"
+    content.body = "\(reminder.destination) tram departs in ~\(option.leadMinutes) min."
     content.sound = .default
+    content.userInfo = ["reminder": try JSONEncoder().encode(reminder)]
 
-    let trigger = UNTimeIntervalNotificationTrigger(timeInterval: fireInterval, repeats: false)
-    let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-
-    do {
-      try await center.add(request)
-      activeReminder = ActiveDepartureReminder(
-        id: identifier,
-        stationShortCode: station.shortCode,
-        stationName: station.name,
-        destination: train.destinationDescription,
-        direction: train.direction,
-        estimatedDepartureDate: departureDate,
-        fireDate: fireDate,
-        leadMinutes: option.leadMinutes
-      )
-      logger.info("Scheduled reminder for \(station.name, privacy: .public) -> \(train.destinationDescription, privacy: .public) in \(option.fireInMinutes)m")
-      return true
-    } catch {
-      logger.error("Failed to schedule reminder: \(error.localizedDescription, privacy: .public)")
-      return false
-    }
+    // A request with the same identifier replaces the previous one on successful submission.
+    let remaining = fireDate.timeIntervalSince(now())
+    guard remaining > 0 else { throw ReminderFailure.expired }
+    let trigger = UNTimeIntervalNotificationTrigger(timeInterval: remaining, repeats: false)
+    try await center.submit(UNNotificationRequest(identifier: Self.identifier, content: content, trigger: trigger))
+    if !legacyIDs.isEmpty { center.remove(legacyIDs) }
+    activeReminder = reminder
   }
 
   func cancelActiveReminder() {
-    guard let reminder = activeReminder else { return }
-    center.removePendingNotificationRequests(withIdentifiers: [reminder.id])
+    guard !isScheduling, let reminder = activeReminder else { return }
+    revision += 1
+    center.remove([reminder.id])
     activeReminder = nil
   }
 
@@ -153,25 +180,6 @@ final class DepartureReminderManager: NSObject {
     return reminder.stationShortCode == station.shortCode
       && reminder.destination == train.destinationDescription
       && reminder.direction == train.direction
-  }
-
-  private func ensureAuthorization() async -> Bool {
-    let settings = await center.notificationSettings()
-    switch settings.authorizationStatus {
-    case .authorized, .provisional, .ephemeral:
-      return true
-    case .notDetermined:
-      do {
-        return try await center.requestAuthorization(options: [.alert, .sound, .badge])
-      } catch {
-        logger.error("Notification auth error: \(error.localizedDescription, privacy: .public)")
-        return false
-      }
-    case .denied:
-      return false
-    @unknown default:
-      return false
-    }
   }
 }
 

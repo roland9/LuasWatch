@@ -17,8 +17,18 @@ public class AppModel: ObservableObject {
 
   @Published public var appState: AppState = .idle
 
+  // Rotated on every selection and fetch, including repeated requests for the same stop.
+  public private(set) var forecastID = UUID()
+
+  @discardableResult
+  public func invalidateForecast() -> UUID {
+    forecastID = UUID()
+    return forecastID
+  }
+
   @Published public var appMode: AppMode = .closest {
     didSet {
+      invalidateForecast()
       do {
         let encoded = try JSONEncoder().encode(appMode)
         UserDefaults.standard.set(encoded, forKey: "AppMode")

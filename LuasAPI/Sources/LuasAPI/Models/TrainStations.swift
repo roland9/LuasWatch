@@ -77,6 +77,15 @@ public struct TrainStations: Sendable {
     }
   }
 
+  public static let serviceRadiusMeters: CLLocationDistance = 50_000
+
+  /// Check distance to the network before selecting the opposite line.
+  public func automaticStation(from location: CLLocation, otherLine: Bool) -> TrainStation? {
+    guard let nearest = closestStation(from: location),
+      nearest.location.distance(from: location) <= Self.serviceRadiusMeters else { return nil }
+    return otherLine ? closestStation(from: location, route: nearest.route.other) : nearest
+  }
+
   // MARK: - Sorting closest Stations
 
   public func closestStation(from location: CLLocation) -> TrainStation? {

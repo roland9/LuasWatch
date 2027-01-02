@@ -16,29 +16,41 @@ struct LoggingTests {
   }
 
   @Test func myPrint_printsOneItem() throws {
-    myPrint("first item", printFunction: mock)
+    let line = #line + 1
+    myPrint("first item", line: line, printFunction: mock)
 
+    #if DEBUG
     #expect(mock.calledMethods == [.printItemsSeparatorTerminatorCalled])
     #expect(mock.assignedParameters == [.items, .separator, .terminator])
     let items = mock.items
 
-    #expect(items.count == 1)
-    #expect(items.first!.hasSuffix("LoggingTests.myPrint_printsOneItem():19 first item"))
+    try #require(items.count == 1)
+    #expect(items.first!.hasSuffix("LoggingTests.myPrint_printsOneItem():\(line) first item"))
     #expect(mock.terminator == "\n")
     #expect(mock.separator == " ")
+    #else
+    #expect(mock.calledMethods.isEmpty)
+    #expect(mock.items.isEmpty)
+    #endif
   }
 
   @Test func myPrint_printsTwoItems() throws {
-    myPrint("first item", "second item", printFunction: mock)
+    let line = #line + 1
+    myPrint("first item", "second item", line: line, printFunction: mock)
 
+    #if DEBUG
     #expect(mock.calledMethods == [.printItemsSeparatorTerminatorCalled])
     #expect(mock.assignedParameters == [.items, .separator, .terminator])
     let items = mock.items
 
-    #expect(items.count == 2)
-    #expect(items[0].hasSuffix("LoggingTests.myPrint_printsTwoItems():32 first item"))
-    #expect(items[1].hasSuffix("LoggingTests.myPrint_printsTwoItems():32 second item"))
+    try #require(items.count == 2)
+    #expect(items[0].hasSuffix("LoggingTests.myPrint_printsTwoItems():\(line) first item"))
+    #expect(items[1].hasSuffix("LoggingTests.myPrint_printsTwoItems():\(line) second item"))
     #expect(mock.terminator == "\n")
     #expect(mock.separator == " ")
+    #else
+    #expect(mock.calledMethods.isEmpty)
+    #expect(mock.items.isEmpty)
+    #endif
   }
 }

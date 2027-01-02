@@ -10,6 +10,26 @@ import Testing
 
 struct APIParserTests {
 
+  @Test func malformedForecastsThrow() {
+    for xml in ["<html/>", "<stopInfo>", "<stopInfo><direction name='Inbound'><tram dueMins='3'/></direction></stopInfo>"] {
+      #expect(throws: APIError.self) {
+        try APIParser.parse(xml: Data(xml.utf8), for: stationBluebell)
+      }
+    }
+  }
+
+  @Test func validTramsSurviveMalformedSiblings() throws {
+    let xml = """
+      <stopInfo><direction name="Inbound">
+        <tram dueMins="1"/><tram destination="No trams forecast" dueMins="4"/>
+        <tram destination="Tallaght" dueMins="6"/>
+      </direction></stopInfo>
+      """
+    let result = try APIParser.parse(xml: Data(xml.utf8), for: stationBluebell)
+    #expect(result.inbound.map(\.destination) == ["Tallaght"])
+  }
+
+
   @Test func xmlAPIParser_handlesRanelaghTrains() throws {
 
     let trainsByDirection = try APIParser.parse(

@@ -8,9 +8,10 @@
 | --- | --- |
 | [App Architecture](architecture.md) | Package layers, Coordinator & state flow, SwiftData + CloudKit sync & deduplication, location handling, and onboarding |
 | [Xcode Project, Targets & Schemes](xcode-and-schemes.md) | All targets, schemes, bundle IDs, entitlements, deployment targets, and Fastlane release lanes |
-| [Testing & CI](testing-and-ci.md) | All 80 automated tests across packages, iOS, and watchOS, local commands, and GitHub Actions workflow |
+| [Testing & CI](testing-and-ci.md) | All 88 automated tests across packages, iOS, and watchOS, local commands, and GitHub Actions workflow |
 | [Frameworks, API & Geodata](frameworks-and-data.md) | First-party Apple frameworks, Luas real-time XML API, bundled stop data, and TFI GTFS map track geometry |
 | [Roadmap](roadmap.md) | Priorities, watchOS refresh, iOS refinements and release checks |
+| [watchOS refresh](watchos-refresh.md) | Seven implementation steps and acceptance checks for the watch redesign |
 | [Code audit](audit.md) | Findings, source evidence, regression scenarios and test results |
 | [Release History](history.md) | App Store release timeline from v1.0 (2019) through v3.0 (2026) |
 

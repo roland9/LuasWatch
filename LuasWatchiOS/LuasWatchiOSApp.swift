@@ -88,6 +88,7 @@ struct LuasWatchiOSApp: App {
         logger.info("App became active -> fireAndScheduleTimer")
         sharedModelContainer.mainContext.deduplicateSyncedRecords()
         reminderManager.pruneExpired()
+        Task { await reminderManager.restorePendingReminder() }
         mainCoordinator.fireAndScheduleTimer()
 
       @unknown default:

@@ -4,12 +4,17 @@
 
 The [2 January audit](audit.md) identified ten issues locally. [GitHub Issues](https://github.com/roland9/LuasWatch/issues?q=is%3Aissue+is%3Aopen) had no open reports when checked that day. The order below is proposed. Each audit ID has a regression scenario.
 
-- [ ] **A1, A9** — Handle incomplete XML and server errors safely. Distinguish no service, no connection and unavailable location.
-- [ ] **A2, A6** — Keep the selected stop and forecast in sync through rapid changes. Apply the same Dublin boundary on both devices.
-- [ ] **A3–A5** — Anchor Leave Now alerts to the forecast time, restore pending alerts on launch and mark only the intended departure.
-- [ ] **A8, A10** — Stabilise watch row identities and release parser delegates after failed requests.
+- [x] **A1** — Validate the forecast root and tram attributes. Keep valid departures when a sibling is malformed.
+- [x] **A2, A6** — Ignore superseded results and enforce the same 50 km boundary for both automatic modes on both devices.
+- [x] **A3, A4** — Use the forecast timestamp, reject elapsed alerts, replace pending reminders by ID and restore newly scheduled reminders on launch.
+- [ ] **Device checks** — Verify notification delivery after relaunch and cancellation on a physical iPhone. Confirm manual watch selection outside Dublin.
+- [ ] **A5** — Distinguish two departures to the same destination when marking the active reminder.
+- [ ] **A9** — Distinguish server errors, no service, no connection and unavailable location.
+- [ ] **A10** — Verify parser deallocation under repeated failures after changing stack back-references to weak.
 
 ## 2. Refresh watchOS
+
+Follow the [seven-step watchOS plan](watchos-refresh.md), including the title overlap (A7) and row identity (A8) fixes.
 
 Start with the [42 mm board](../screenshots/watch-series-12-42mm/01_watch_live_green.png). The menu obscures the station name, the divider leaves riders to infer direction, and the minute values have no unit. Keep the amber departures on black. Use red or green as a small line marker alongside a text label so the board remains legible in grayscale.
 

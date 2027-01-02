@@ -23,6 +23,7 @@ extension Coordinator: LocationDelegate {
         locationStatus.didTimeOutWaitingForLocation = false
       }
       if appModel.appMode.needsLocation {
+        appModel.invalidateForecast()
         updateWithAnimation(
           to: .errorGettingLocation(
             "Location Services are disabled. Enable them in Settings or choose a stop from the Map or Stations tab."
@@ -40,6 +41,7 @@ extension Coordinator: LocationDelegate {
         locationStatus.didTimeOutWaitingForLocation = false
       }
       if appModel.appMode.needsLocation {
+        appModel.invalidateForecast()
         updateWithAnimation(
           to: .errorGettingLocation(
             "Location access is off. Allow Location in Settings for nearest stops, or pick any station from the Map or Stations tab."
@@ -72,6 +74,7 @@ extension Coordinator: LocationDelegate {
         locationStatus.didTimeOutWaitingForLocation = true
       }
       if appModel.appMode.needsLocation {
+        appModel.invalidateForecast()
         updateWithAnimation(
           to: .errorGettingLocation(LocationStatusModel.friendlyLocationUnavailableMessage)
         )
@@ -118,36 +121,27 @@ extension Coordinator: LocationDelegate {
       return
     }
 
-    if let closestStation = allStations.closestStation(from: location) {
-      // Check if user is reasonably close to Dublin (< 50 km)
-      if closestStation.location.distance(from: location) > StationDistanceHelper.dublinAreaRadiusMeters {
-        updateWithAnimation(to: .errorGettingStationTooFarAway(LuasStrings.tooFarAway))
-        return
-      }
-
-      if appModel.appMode == .closest {
-        handle(closestStation)
-      } else if appModel.appMode == .closestOtherLine,
-        let closestOtherLine = allStations.closestStation(
-          from: location, route: closestStation.route.other)
-      {
-        handle(closestOtherLine)
-      } else {
-        handle(closestStation)
-      }
-    } else {
+    guard let station = allStations.automaticStation(
+      from: location, otherLine: appModel.appMode == .closestOtherLine
+    ) else {
+      appModel.invalidateForecast()
+      appModel.selectedStation = nil
       updateWithAnimation(to: .errorGettingStationTooFarAway(LuasStrings.tooFarAway))
+      return
     }
+    handle(station)
   }
 
   internal func handle(_ station: TrainStation) {
+    let requestID = appModel.invalidateForecast()
     Task { @MainActor in
-      await fetchDueTimes(for: station)
+      await fetchDueTimes(for: station, requestID: requestID)
     }
   }
 
   @MainActor
-  internal func fetchDueTimes(for station: TrainStation) async {
+  internal func fetchDueTimes(for station: TrainStation, requestID: UUID) async {
+    guard requestID == appModel.forecastID else { return }
     appModel.selectedStation = station
 
     if let cachedTrains = previouslyLoadedTrains,
@@ -163,25 +157,14 @@ extension Coordinator: LocationDelegate {
       let trains = try await self.api.dueTimes(for: station)
       logger.debug("... got trains for \(station.name)")
 
-      // Guard against stale async response if user switched stations mid-flight
-      if let activeSpecific = appModel.appMode.specificStation,
-        activeSpecific.shortCode != station.shortCode
-      {
-        return
-      }
+      guard requestID == appModel.forecastID else { return }
 
       previouslyLoadedTrains = (for: station, trains: trains)
       feedStatus.lastUpdated = Date()
       updateWithAnimation(to: .foundDueTimes(trains))
     } catch {
-      logger.error("...caught error \(error.localizedDescription)")
-
-      if let activeSpecific = appModel.appMode.specificStation,
-        activeSpecific.shortCode != station.shortCode
-      {
-        return
-      }
-
+      guard requestID == appModel.forecastID else { return }
+      logger.error("Forecast failed: \(error.localizedDescription)")
       previouslyLoadedTrains = nil
 
       if let apiError = error as? APIError {

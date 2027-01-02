@@ -23,7 +23,7 @@ class Coordinator: NSObject {
 
   internal let appModel: AppModel
   internal var location: Location
-  internal let api = LuasAPI(session: URLSession.shared)
+  internal let api: LuasAPI
   let feedStatus: LiveFeedStatus
   let locationStatus: LocationStatusModel
 
@@ -44,8 +44,10 @@ class Coordinator: NSObject {
     location: Location,
     feedStatus: LiveFeedStatus,
     locationStatus: LocationStatusModel,
+    api: LuasAPI = LuasAPI(session: URLSession.shared),
     deferInitialLocationPrompt: Bool = false
   ) {
+    self.api = api
     self.appModel = appModel
     self.location = location
     self.feedStatus = feedStatus
@@ -229,7 +231,7 @@ class Coordinator: NSObject {
 
     if let station = appModel.appMode.specificStation ?? appModel.selectedStation {
       refreshLocationInBackgroundIfNeeded()
-      await fetchDueTimes(for: station)
+      await fetchDueTimes(for: station, requestID: appModel.invalidateForecast())
     } else if !isDeferringLocationPrompt {
       retryLocation()
     }
