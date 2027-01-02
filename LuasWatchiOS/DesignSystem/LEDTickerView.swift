@@ -11,9 +11,7 @@ struct LEDTickerView: View {
   let message: String
 
   @State private var textWidth: CGFloat = 0
-  @State private var containerWidth: CGFloat = 0
-  @State private var offset: CGFloat = 0
-  @State private var animationID = UUID()
+  private let gap: CGFloat = 24
 
   private var cleanedMessage: String {
     message.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -24,10 +22,6 @@ struct LEDTickerView: View {
     return !lower.contains("operating normally") && !lower.isEmpty
   }
 
-  private var shouldScroll: Bool {
-    textWidth > containerWidth && containerWidth > 0
-  }
-
   var body: some View {
     HStack(spacing: 8) {
       Image(systemName: isAlertMessage ? "exclamationmark.triangle.fill" : "info.circle.fill")
@@ -36,26 +30,27 @@ struct LEDTickerView: View {
 
       GeometryReader { proxy in
         let availableWidth = proxy.size.width
-        ZStack(alignment: .leading) {
+        let shouldScroll = textWidth > availableWidth && availableWidth > 0
+        let distance = textWidth + gap
+
+        HStack(spacing: gap) {
           tickerText
-            .fixedSize(horizontal: true, vertical: false)
-            .background(
-              GeometryReader { textProxy in
-                Color.clear
-                  .onAppear {
-                    textWidth = textProxy.size.width
-                    containerWidth = availableWidth
-                    restartScrollIfNeeded()
-                  }
-                  .onChange(of: cleanedMessage) { _, _ in
-                    textWidth = textProxy.size.width
-                    containerWidth = availableWidth
-                    restartScrollIfNeeded()
-                  }
-              }
-            )
-            .offset(x: offset)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+              textWidth = width
+            }
+          if shouldScroll {
+            tickerText.accessibilityHidden(true)
+          }
         }
+        .fixedSize(horizontal: true, vertical: false)
+        .keyframeAnimator(initialValue: CGFloat.zero, repeating: shouldScroll) { content, offset in
+          content.offset(x: shouldScroll ? offset : 0)
+        } keyframes: { _ in
+          LinearKeyframe(-distance, duration: Double(distance) / 36)
+          // The second copy now occupies the first copy's starting position.
+          MoveKeyframe(CGFloat.zero)
+        }
+        .id(distance)
         .frame(width: availableWidth, height: proxy.size.height, alignment: .leading)
         .clipped()
         .mask {
@@ -70,10 +65,6 @@ struct LEDTickerView: View {
           } else {
             Color.black
           }
-        }
-        .onChange(of: availableWidth) { _, newWidth in
-          containerWidth = newWidth
-          restartScrollIfNeeded()
         }
       }
       .frame(height: 18)
@@ -91,7 +82,7 @@ struct LEDTickerView: View {
             )
         )
     )
-    .id(animationID)
+    .id(cleanedMessage)
   }
 
   private var tickerText: some View {
@@ -102,24 +93,5 @@ struct LEDTickerView: View {
         color: isAlertMessage ? LEDTheme.ledAlert : LEDTheme.ledAmber.opacity(0.85),
         glowRadius: isAlertMessage ? 4 : 2
       )
-  }
-
-  private func restartScrollIfNeeded() {
-    offset = 0
-    guard shouldScroll else { return }
-
-    let distance = textWidth - containerWidth + 24
-    let duration = max(4.0, Double(distance) / 36.0)
-
-    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-      withAnimation(
-        .linear(duration: duration)
-          .delay(0.4)
-        // next version TODO: scroll continuously, not back/forth
-          .repeatForever(autoreverses: true)
-      ) {
-        offset = -distance
-      }
-    }
   }
 }
