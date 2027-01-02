@@ -173,3 +173,36 @@ import SwiftUI
     ], outbound: [])
 
 #endif
+
+#if DEBUG
+  enum WatchBoardSample: String, CaseIterable {
+    case green, longName, terminus, oneWay, emptyDirection, alert, offline
+
+    static var launchSample: Self? {
+      let arguments = ProcessInfo.processInfo.arguments
+      guard let index = arguments.firstIndex(of: "-watchBoard"), index + 1 < arguments.count else { return nil }
+      return Self(rawValue: arguments[index + 1])
+    }
+
+    var state: AppState {
+      switch self {
+      case .terminus: return .foundDueTimes(trainsFinalStop)
+      case .oneWay: return .foundDueTimes(trainsOneWayStation)
+      case .emptyDirection: return .foundDueTimes(trainsNoOutboundTrains)
+      case .offline: return .errorGettingDueTimes(stationGreen, LuasStrings.errorNoInternet)
+      default:
+        let name = self == .longName ? "Leopardstown Valley" : "St. Stephen’s Green"
+        let station =
+          TrainStations().allStations.first {
+            self == .longName ? $0.name == name : $0.shortCode == "STS"
+          } ?? stationGreen
+        return .foundDueTimes(
+          TrainsByDirection(
+            station: station,
+            inbound: ["3", "17"].map { Train(destination: "Broombridge", direction: "Inbound", dueTime: $0) },
+            outbound: ["5", "18", "35"].map { Train(destination: "Brides Glen", direction: "Outbound", dueTime: $0) },
+            message: self == .alert ? "Delays on the Green Line" : nil))
+      }
+    }
+  }
+#endif

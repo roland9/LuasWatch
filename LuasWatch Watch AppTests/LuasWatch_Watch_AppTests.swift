@@ -124,3 +124,27 @@ final class LuasWatch_Watch_AppTests: XCTestCase {
     XCTAssertFalse(context.doesFavouriteStationExist(shortCode: "CAB"))
   }
 }
+
+extension LuasWatch_Watch_AppTests {
+  func testBoardKeepsEveryDepartureAndEmptyDirection() throws {
+    let station = try XCTUnwrap(TrainStations().station(shortCode: "STS"))
+    let trains = (1...9).map { Train(destination: "Broombridge", direction: "Inbound", dueTime: String($0)) }
+    let board = TrainsByDirection(station: station, inbound: trains, outbound: [])
+    let groups = DepartureGroup.groups(for: board, selection: .both)
+    XCTAssertEqual(groups.map(\.direction), [.inbound, .outbound])
+    XCTAssertEqual(groups.first?.trains, trains)
+    XCTAssertEqual(groups.last?.trains, [])
+    XCTAssertEqual(DepartureGroup.groups(for: board, selection: .outbound).map(\.direction), [.outbound])
+  }
+
+  func testBoardUsesAvailableDirectionAtSingleDirectionStops() throws {
+    for code in ["TAL", "MAR"] {
+      let station = try XCTUnwrap(TrainStations().station(shortCode: code))
+      let tram = Train(destination: "City", direction: "Outbound", dueTime: "Due")
+      let board = TrainsByDirection(station: station, inbound: [], outbound: [tram])
+      let groups = DepartureGroup.groups(for: board, selection: .inbound)
+      XCTAssertEqual(groups.map(\.direction), [.outbound])
+      XCTAssertEqual(groups.first?.trains, [tram])
+    }
+  }
+}

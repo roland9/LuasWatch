@@ -5,6 +5,7 @@
 
 import LuasAPI
 import LuasApp
+import SwiftData
 import SwiftUI
 
 struct StationView {
@@ -17,41 +18,28 @@ struct StationView {
 
 extension StationView: View {
 
+  private var board: (station: TrainStation, trains: TrainsByDirection?)? {
+    switch appModel.appState {
+    case .foundDueTimes(let trains): return (trains.station, trains)
+    case .loadingDueTimes(let station, let cached): return (station, cached)
+    default: return nil
+    }
+  }
+
   var body: some View {
-
-    makeStationView(for: appModel.appState)
-
-      .toolbar {
-
-        switch appModel.appState {
-
-        // everything with LuasTextView has 'inactive' toolbar
-        case .idle, .gettingLocation,
-          .errorGettingLocation, .errorGettingStationTooFarAway, .errorGettingDueTimes:
-          ToolbarInactive()
-
-        case .locationAuthorizationUnknown:
-          ToolbarInactive()
-
-        case .loadingDueTimes(let station, _):
-          StationToolbar(
-            direction: $direction,
-            trainStation: station
-          )
-
-        case .foundDueTimes(let trains):
-          StationToolbar(
-            direction: $direction,
-            trainStation: trains.station
-          )
+    if let board {
+      StationTimesView(direction: $direction, trainStation: board.station, trains: board.trains)
+        .onChange(of: board.station.shortCode, initial: true) { _, code in
+          direction = modelContext.directionConsideringStationType(for: code)
         }
-      }
+    } else {
+      statusView
+    }
   }
 
   @ViewBuilder
-  fileprivate func makeStationView(for appState: AppState) -> some View {
-    switch appState {
-
+  private var statusView: some View {
+    switch appModel.appState {
     case .idle:
       LuasTextView(text: "LuasWatch is starting...")
 
@@ -70,29 +58,10 @@ extension StationView: View {
     case .errorGettingStationTooFarAway(let errorMessage):
       LuasTextView(text: errorMessage)
 
-    case .loadingDueTimes(let trainStation, let cachedTrains):
-      StationTimesView(
-        direction: $direction,
-        trainStation: trainStation,
-        trains: cachedTrains
-      )
-      .onAppear {
-        direction = modelContext.directionConsideringStationType(for: trainStation.shortCode)
-      }
-
-    case .errorGettingDueTimes(_, let message):
-      LuasTextView(text: message)
-
-    case .foundDueTimes(let trains):
-      StationTimesView(
-        direction: $direction,
-        trainStation: trains.station,
-        trains: trains
-      )
-      .onAppear {
-        direction = modelContext.directionConsideringStationType(for: trains.station.shortCode)
-      }
+    case .errorGettingDueTimes(let station, let message):
+      LuasTextView(text: message, stationName: station.name)
+    case .loadingDueTimes, .foundDueTimes:
+      EmptyView()
     }
   }
-
 }

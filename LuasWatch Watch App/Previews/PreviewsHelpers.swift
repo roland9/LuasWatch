@@ -11,31 +11,15 @@ import SwiftUI
 
   @MainActor
   func makeTabView(
-    _ appState: AppState,
-    _ route: Route = .green
+    _ appState: AppState
   ) -> some View {
 
-    @State var selectedStation: TrainStation? = trainsGreen.station
-
-    return NavigationSplitView {
-      SidebarView(selectedStation: $selectedStation)
-    } detail: {
-
-      TabView(selection: $selectedStation) {
-        StationView()
-          .containerBackground(
-            route.color.gradient,
-            for: .tabView)
-
-        StationsModal(stations: route == .green ? TrainStations().greenLineStations : TrainStations().redLineStations) { _ in }
-          .containerBackground(
-            route.color.gradient,
-            for: .tabView)
-      }
-    }
-    .tabViewStyle(.verticalPage)
-    .environmentObject(AppModel(appState))
-    .modelContainer(Previews().container)
+    let model = AppModel(appState)
+    if case .foundDueTimes(let trains) = appState { model.selectedStation = trains.station }
+    if case .errorGettingDueTimes(let station, _) = appState { model.selectedStation = station }
+    return LuasMainScreen()
+      .environmentObject(model)
+      .modelContainer(Previews().container)
   }
 
   @MainActor

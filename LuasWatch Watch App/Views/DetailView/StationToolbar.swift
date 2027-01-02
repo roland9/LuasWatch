@@ -1,94 +1,70 @@
-//
-//  Created by Roland Gropmair on 10/02/2024.
-//  Copyright © 2024 mApps.ie. All rights reserved.
-//
-
 import LuasAPI
-import LuasApp
-import OSLog
+import SwiftData
 import SwiftUI
 
-struct StationToolbar {
-
+struct StationToolbar: View {
   @Environment(\.modelContext) private var modelContext
-
-  @EnvironmentObject private var appModel: AppModel
-
-  // have to let SwiftUI know that underlying context has changed -  can we avoid the isFavourite state?
-  @State private var isFavourite: Bool = false
-
-  @State private var isSwitchingDirectionEnabled: Bool = true
-
+  @Query private var favourites: [FavouriteStation]
+  @State private var choosingDirection = false
   @Binding var direction: Direction
-
-  let logger = Logger(subsystem: "LuasWatch", category: "StationToolbar")
-
   let trainStation: TrainStation
-}
 
-extension StationToolbar: ToolbarContent {
+  private var isFavourite: Bool {
+    favourites.contains { $0.shortCode == trainStation.shortCode }
+  }
 
-  var body: some ToolbarContent {
-
-    // for now: hide Map button
-    //        ToolbarItem(placement: .topBarTrailing) {
-    //            Button {
-    //                // Perform an action here.
-    //            } label: {
-    //                Image(systemName: "map")
-    //            }
-    //        }
-
-    ToolbarItemGroup(placement: .bottomBar) {
-
-      /// Change direction
-      Button {
-        withAnimation {
-          direction = direction.next
-        }
-
-        let shortCode = trainStation.shortCode
-        logger.debug("\(#function) createOrUpdate \(shortCode) to \(direction)")
-        modelContext.createOrUpdate(shortCode: shortCode, to: direction)
-
-      } label: {
-
-        if trainStation.allowsSwitchingDirection {
-
-          switch direction {
-          case .inbound:
-            Image(systemName: "arrow.left")
-          case .outbound:
-            Image(systemName: "arrow.right")
-          case .both:
-            Image(systemName: "arrow.left.arrow.right")
+  var body: some View {
+    HStack(spacing: 6) {
+      if trainStation.allowsSwitchingDirection {
+        Button {
+          choosingDirection = true
+        } label: {
+          HStack(spacing: 4) {
+            Image(systemName: "line.3.horizontal.decrease")
+            Text(direction == .both ? "Both" : direction.description)
+              .font(.caption.weight(.medium))
           }
-
-        } else {
-          // if station is terminal or a one way stop: show hard coded arrow; we disable the button below
-          Image(systemName: "arrow.right")
+          .frame(maxWidth: .infinity, minHeight: 36)
+          .background(.white.opacity(0.14), in: Capsule())
         }
+        .accessibilityLabel("Direction")
+        .accessibilityValue(direction.description)
+        .sheet(isPresented: $choosingDirection) {
+          NavigationStack {
+            List(Direction.allCases, id: \.rawValue) { option in
+              Button {
+                direction = option
+                modelContext.createOrUpdate(shortCode: trainStation.shortCode, to: option)
+                choosingDirection = false
+              } label: {
+                HStack {
+                  Text(option.description)
+                  Spacer()
+                  if option == direction { Image(systemName: "checkmark").foregroundStyle(Color.watchAmber) }
+                }
+              }
+            }
+            .navigationTitle("Direction")
+          }
+        }
+      } else {
+        Text(trainStation.route == .green ? "Green line" : "Red line")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+        Spacer()
       }
-      .onAppear {
-        isSwitchingDirectionEnabled = trainStation.allowsSwitchingDirection
-      }
-      .disabled(!isSwitchingDirectionEnabled)
 
-      if appModel.appState.isLoading {
-        Text(LuasStrings.loadingDueTimes)
-          .font(.subheadline)
-      }
-
-      /// Favourite
       Button {
         modelContext.toggleFavouriteStation(shortCode: trainStation.shortCode)
-        isFavourite.toggle()
       } label: {
-        isFavourite ? Image(systemName: "heart.fill") : Image(systemName: "heart")
+        Image(systemName: isFavourite ? "heart.fill" : "heart")
+          .foregroundStyle(isFavourite ? Color.pink : Color.white)
+          .frame(width: 36, height: 36)
+          .background(.white.opacity(0.14), in: Circle())
       }
-      .onAppear {
-        isFavourite = modelContext.doesFavouriteStationExist(shortCode: trainStation.shortCode)
-      }
+      .accessibilityLabel(isFavourite ? "Remove from favourites" : "Add to favourites")
     }
+    .buttonStyle(.plain)
+    .padding(.horizontal, 10)
   }
 }

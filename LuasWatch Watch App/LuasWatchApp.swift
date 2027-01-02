@@ -56,6 +56,15 @@ struct LuasWatch_Watch_App: App {
 
     #if DEBUG
       if isRunningUnitTests() { return }
+      if let sample = WatchBoardSample.launchSample {
+        appModel.appState = sample.state
+        if case .foundDueTimes(let trains) = appModel.appState {
+          appModel.selectedStation = trains.station
+        } else if case .errorGettingDueTimes(let station, _) = appModel.appState {
+          appModel.selectedStation = station
+        }
+        return
+      }
     #endif
 
     mainCoordinator.start()
@@ -87,7 +96,7 @@ struct LuasWatch_Watch_App: App {
         sharedModelContainer.mainContext.deduplicateSyncedRecords()
 
         #if DEBUG
-          if appModel.mockMode == true {
+          if appModel.mockMode || WatchBoardSample.launchSample != nil || isRunningUnitTests() {
             return
           }
         #endif

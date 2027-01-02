@@ -1,61 +1,38 @@
-//
-//  Created by Roland Gropmair on 01/03/2024.
-//  Copyright © 2024 mApps.ie. All rights reserved.
-//
-
 import LuasAPI
-import LuasApp
 import SwiftUI
 
-struct DoubleTimetableView: View {
+/// A direction always has a place on the board, even when its forecast is empty.
+struct DepartureGroup: Identifiable {
+  let direction: Direction
+  let trains: [Train]
+  var id: Int { direction.rawValue }
 
-  @EnvironmentObject private var appModel: AppModel
-
-  let trainsByDirection: TrainsByDirection
+  static func groups(for trains: TrainsByDirection, selection: Direction) -> [Self] {
+    let inbound = Self(direction: .inbound, trains: trains.inbound)
+    let outbound = Self(direction: .outbound, trains: trains.outbound)
+    guard trains.station.allowsSwitchingDirection else {
+      return [trains.inbound.isEmpty ? outbound : inbound]
+    }
+    switch selection {
+    case .both: return [inbound, outbound]
+    case .inbound: return [inbound]
+    case .outbound: return [outbound]
+    }
+  }
 }
 
-extension DoubleTimetableView {
+struct DoubleTimetableView: View {
+  let groups: [DepartureGroup]
+  let later: Bool
 
   var body: some View {
-
-    VStack {
-
-      if trainsByDirection.inbound.count == 0 {
-        NoTrainsView()
-
-      } else {
-        /// noOverflowSmall cuts off after 3 - WIP: show overflow in subsequent tabView
-        ForEach(trainsByDirection.inboundNoOverflowSmall, id: \.id) {
-          DueView(
-            destination: $0.destinationDescription,
-            due: $0.dueTimeDescriptionShort)
-        }
-
-        if trainsByDirection.inboundHasOverflowSmall {
-          OverflowDotsView()
-        }
+    VStack(spacing: 2) {
+      ForEach(groups) { group in
+        if group.id != groups.first?.id { Divider() }
+        SimpleTimetableView(
+          trains: later ? group.trains.dropFirst() : group.trains.prefix(1),
+          direction: group.direction, later: later)
       }
-
-      Divider()
-
-      if trainsByDirection.outbound.count == 0 {
-        NoTrainsView()
-
-      } else {
-        /// noOverflowSmall cuts off after 3 - WIP: show overflow in subsequent tabView
-        ForEach(trainsByDirection.outboundNoOverflowSmall, id: \.id) {
-          DueView(
-            destination: $0.destinationDescription,
-            due: $0.dueTimeDescriptionShort)
-        }
-
-        if trainsByDirection.outboundHasOverflowSmall {
-          OverflowDotsView()
-        }
-      }
-
     }
-    .timeTableStyle()
-    .opacity(appModel.appState.isLoading ? 0.52 : 1.0)
   }
 }

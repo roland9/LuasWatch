@@ -8,7 +8,7 @@
 | --- | --- |
 | [App Architecture](architecture.md) | Package layers, Coordinator & state flow, SwiftData + CloudKit sync & deduplication, location handling, and onboarding |
 | [Xcode Project, Targets & Schemes](xcode-and-schemes.md) | All targets, schemes, bundle IDs, entitlements, deployment targets, and Fastlane release lanes |
-| [Testing & CI](testing-and-ci.md) | All 88 automated tests across packages, iOS, and watchOS, local commands, and GitHub Actions workflow |
+| [Testing & CI](testing-and-ci.md) | All 90 automated tests across packages, iOS, and watchOS, local commands, and GitHub Actions workflow |
 | [Frameworks, API & Geodata](frameworks-and-data.md) | First-party Apple frameworks, Luas real-time XML API, bundled stop data, and TFI GTFS map track geometry |
 | [Roadmap](roadmap.md) | Priorities, watchOS refresh, iOS refinements and release checks |
 | [watchOS refresh](watchos-refresh.md) | Seven implementation steps and acceptance checks for the watch redesign |
@@ -45,7 +45,7 @@
 - Standalone Apple Watch app (`WKRunsIndependentlyOfCompanionApp = YES`) focused on glanceable departures from the closest stop.
 - Sidebar navigation (`SidebarView`) for Closest stop, Other Line, Favourites, Nearby stops, and browsing all stations by Red/Green line.
 - Direction filtering (`Both` / `Inbound` / `Outbound`) and favourite toggling synced with iOS.
-- Overflow indicators (`OverflowDotsView`) and animated loading states (`TrainsViewLoading`, `StationToolbarLoading`).
+- The [watch departure board](watchos-refresh.md) shows the next tram in each direction. Scroll with the Digital Crown for later departures or tap a warning beside the stop name for service details.
 
 ### watchOS Complications (`LuasWatchComplicationsExtension`)
 - WidgetKit watch face launcher supporting `.accessoryCircular` and `.accessoryCorner` families for one-tap access to LuasWatch from the watch face.

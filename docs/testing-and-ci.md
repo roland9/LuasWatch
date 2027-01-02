@@ -1,6 +1,6 @@
 # Testing & CI
 
-LuasWatch maintains **88 active automated tests** across two Swift Packages, the iOS app, and the watchOS app, all executed automatically on GitHub Actions.
+LuasWatch maintains **90 active automated tests** across two Swift Packages, the iOS app, and the watchOS app, all executed automatically on GitHub Actions.
 
 ---
 
@@ -12,7 +12,7 @@ LuasWatch maintains **88 active automated tests** across two Swift Packages, the
 | `LuasAppTests` | Swift Testing (`Testing`) | 19 | `LuasApp/Tests/LuasAppTests/` | `AppMode` Codable round-trips (all 6 modes + missing-station fallbacks), `needsLocation` / `specificStation`, `AppModel` forecast identity, initialization & state updates, `CustomStringConvertible` formatting |
 | `LuasWatchiOSTests` | `XCTest` | 17 | `LuasWatchiOSTests/LuasWatchiOSTests.swift` | Bundled Dublin track polylines (bounds, 2 two-way + 2 one-way Green segments, all 67 stops within 25 m, all 67 snapped pins within 0.5 m), distance formatting, walk time & catchability, location freshness (20 s / 120 s), late forecast responses, reminder lead options, scheduling delays, restoration and replacement, station search & diacritics, recents capping/deduplication, onboarding state (fresh vs upgrader), `LocationStatusModel` phases, transient `CLError.locationUnknown`, Dublin 50 km radius & Popular Stops, SwiftData CloudKit deduplication & delete-all toggle |
 | `LuasWatchiOSUITests` | `XCUITest` | 1 core E2E test | `LuasWatchiOSUITests/LuasWatchiOSUITests.swift` | `testCoreNavigationAndScreens`: first-launch onboarding & location prompt → Live Departures → On Map preview & Dublin fit → Stations directory → search `"Heuston"` → `"Heuston · Live"` board (captures 6 screenshots as test attachments) |
-| `LuasWatch Watch AppTests` | `XCTest` | 11 | `LuasWatch Watch AppTests/LuasWatch_Watch_AppTests.swift` | Distant automatic stop rejection, in-memory SwiftData `ModelContext` tests for `FavouriteStation` existence, `StationDirection` CRUD & final-stop handling (`TAL` → `.both`), and `deduplicateFavourites()` / delete-all toggle |
+| `LuasWatch Watch AppTests` | `XCTest` | 13 | `LuasWatch Watch AppTests/LuasWatch_Watch_AppTests.swift` | Departure grouping, one-way and terminal direction selection, distant automatic stop rejection, in-memory SwiftData `ModelContext` tests for `FavouriteStation` existence, `StationDirection` CRUD & final-stop handling (`TAL` → `.both`), and `deduplicateFavourites()` / delete-all toggle |
 
 *(Boilerplate Xcode template files `LuasWatchiOSUITestsLaunchTests.swift` and `LuasWatch Watch AppUITests/` are intentionally excluded from CI.)*
 
