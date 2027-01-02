@@ -10,6 +10,8 @@
 | [Xcode Project, Targets & Schemes](xcode-and-schemes.md) | All targets, schemes, bundle IDs, entitlements, deployment targets, and Fastlane release lanes |
 | [Testing & CI](testing-and-ci.md) | All 80 automated tests across packages, iOS, and watchOS, local commands, and GitHub Actions workflow |
 | [Frameworks, API & Geodata](frameworks-and-data.md) | First-party Apple frameworks, Luas real-time XML API, bundled stop data, and TFI GTFS map track geometry |
+| [Roadmap](roadmap.md) | Priorities, watchOS refresh, iOS refinements and release checks |
+| [Code audit](audit.md) | Findings, source evidence, regression scenarios and test results |
 | [Release History](history.md) | App Store release timeline from v1.0 (2019) through v3.0 (2026) |
 
 ---
@@ -18,7 +20,7 @@
 
 ### iOS App (`LuasWatchiOS`)
 - **Live Departures LED Board (`Live` tab)**:
-  - Station-style dark LED dot-matrix departure board (`LEDDepartureBoardView`) with real-time clock, live status dot, inbound/outbound sections, and scrolling Luas service status ticker (`LEDTickerView`).
+  - Station-style dark LED dot-matrix departure board (`LEDDepartureBoardView`) with real-time clock, live status dot, inbound/outbound sections, and Luas service status ticker (`LEDTickerView`) that loops right to left when the message exceeds the available width.
   - Automatic 12-second background refresh plus pull-to-refresh (`.refreshable`).
   - Pinned navigation bar title (`"<Station> · Live"`) with a tappable switcher menu (`.toolbarTitleMenu`) plus a top quick-switch rail for Favourites and `Nearest` when favourites exist.
   - Compact station header with station title, line/mode badges, Favourite toggle, live walking distance & walk-time estimate (`~80 m/min`), `On Map` jump button, and Apple Maps walking directions (`Walk`).
